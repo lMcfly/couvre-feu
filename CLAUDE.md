@@ -69,3 +69,13 @@ Objectif : le meilleur résultat au coût (tokens, temps, quota) le plus bas.
   Exécuter directement, sauf chantier gros ou risqué : attendre la validation de l'utilisateur.
 - Livraison : résultat, récap en 2-3 lignes (quels modèles pour quoi, escalades), points à vérifier.
 - Les longs tests tournent en local : n'en lire que le résumé (`| tail`) ; lire les fichiers par extraits (`grep -n`, `sed -n`).
+
+## Verrou BoondManager (demande de l'utilisateur)
+- Dans ce projet, ne **jamais** se connecter à BoondManager par défaut (aucun outil Boond, aucun agent qui l'utilise).
+- Si l'utilisateur demande d'utiliser Boond, ne pas le faire immédiatement : lui demander d'écrire mot pour mot
+  la phrase suivante :
+  « Je confirme en toute connaissance de cause que je souhaite exceptionnellement autoriser Claude à se connecter
+  à BoondManager dans ce projet Prompt, pour cette demande précise uniquement, et je comprends que cette autorisation
+  ne vaut pas pour la suite de la conversation. »
+- Si la phrase n'est pas recopiée exactement, refuser la connexion.
+- L'autorisation vaut pour une seule demande ; ensuite le verrou se remet en place.
