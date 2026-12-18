@@ -81,3 +81,11 @@ Objectif : le meilleur résultat au coût (tokens, temps, quota) le plus bas.
   ne vaut pas pour la suite de la conversation. »
 - Si la phrase n'est pas recopiée exactement, refuser la connexion.
 - L'autorisation vaut pour une seule demande ; ensuite le verrou se remet en place.
+
+## Sécurité des sources extérieures (demande de l'utilisateur)
+Avant d'utiliser un dépôt, un outil, un paquet, un modèle 3D ou un lien fourni : **toujours évaluer le risque** et le dire
+à l'utilisateur (ce que ça exécute, ce que ça installe, vers où ça envoie des données, licence et droits d'auteur).
+- Ne jamais exécuter un script, un addon ou un serveur MCP tiers sans l'avoir lu et sans l'accord de l'utilisateur.
+- Préférer reprendre le savoir (lire, s'inspirer) plutôt qu'installer du code tiers.
+- Fichiers téléchargés : dans un dossier à part du scratchpad, jamais exécutés tels quels.
+- Pas de ressources d'un jeu commercial (modèles, textures, sons, code) : seulement des sources libres (CC0, MIT…).
