@@ -26,7 +26,9 @@ mixin(Game, {
   // ============================================================ rendu
   render() {
     const c = ctx, S = VS * DPR * (this.zoom || 1), p = this.player;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    if (this.use3d()) { this.render3d(); c.clearRect(0, 0, W, H); this.drawScreenLayer(c, p); return; } /* 3D : le monde est dessiné par WebGL, on ne garde que l'écran en 2D */
+    this.show3d(false); c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
     const ox = W / 2 - this.cam.x * S + this.shakeX * S, oy = H / 2 - this.cam.y * S + this.shakeY * S;
     c.setTransform(S, 0, 0, S, ox, oy);
     const vx0 = this.cam.x - W / 2 / S - 40, vx1 = this.cam.x + W / 2 / S + 40, vy0 = this.cam.y - H / 2 / S - 40, vy1 = this.cam.y + H / 2 / S + 160;
@@ -105,7 +107,11 @@ mixin(Game, {
     // points qui montent ; estompés quand ils passent sous la bannière, pour ne pas se mélanger à son texte
     { const bn = this.bannerObj && !this.cine ? (H / DPR / HUDK) * 0.3 : null;
       for (const t of this.texts) { let a = Math.min(1, t.life * 2); if (bn != null) { const sy = this.w2h(t.x, t.y).y; if (sy > bn - 64 && sy < bn + 48) a *= 0.12; } c.globalAlpha = a; c.font = `15px ${FD}`; c.textAlign = 'center'; c.fillStyle = t.color; c.fillText(t.text, t.x, t.y); } c.globalAlpha = 1; }
-    // écran
+    this.drawScreenLayer(c, p);
+  },
+
+  // couche écran 2D (effets plein écran, vignettes, HUD, bandes de cinématique) : commune aux rendus 2D et 3D
+  drawScreenLayer(c, p) {
     c.setTransform(1, 0, 0, 1, 0, 0);
     this.drawScreenFx(c);
     c.drawImage(VIG, 0, 0, W, H);

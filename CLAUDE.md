@@ -13,7 +13,9 @@ sur PC, téléphone et manette, en solo, à deux ou en ligne. Tout le projet est
    avant d'ajouter une méthode, chercher (`grep -rn "nomMethode("`) qu'elle n'existe pas déjà ailleurs.
 4. **Commentaires** : `//` seulement en fin de ligne sans code après ; au milieu d'une ligne, `/* … */`.
 5. **Aucun asset externe** (images, sons) : tout est dessiné et synthétisé par le code. Seules les polices de `fonts/` existent.
-6. **Aucune dépendance à l'exécution.** Les outils n'utilisent que Node ; Playwright sert seulement aux tests.
+6. **Une seule dépendance à l'exécution : Three.js** (r158, licence MIT), copiée dans `src/vendor/three.min.js` et intégrée
+   au fichier assemblé (le jeu reste un seul fichier, jouable hors ligne). Elle sert au rendu 3D. Toute autre bibliothèque
+   ou ressource (modèles 3D…) va aussi dans ce dépôt, jamais dans le bazar. Les outils n'utilisent que Node ; Playwright sert seulement aux tests.
 7. Ne pas toucher à `sw.js` (version du cache) : c'est `tools/publier.sh` qui la change.
 8. Publication : l'utilisateur veut que chaque version terminée soit publiée sans lui demander.
    On publie avec `bash tools/publier.sh "message"` (assemble, vérifie, teste, change la version du cache, commit, push),

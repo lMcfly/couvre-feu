@@ -22,6 +22,7 @@
   "src/js/rendu/20-personnages.js",
   "src/js/rendu/21-boss.js",
   "src/js/rendu/22-interface.js",
+  "src/js/rendu/22b-monde-3d.js",
   "src/js/jeu/23-progression.js",
   "src/js/bd/24-moteur.js",
   "src/js/bd/25-decors.js",

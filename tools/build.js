@@ -10,7 +10,8 @@ function build() {
   const order = JSON.parse(read('ordre.json'));
   const js = order.js.map(f => read(f.replace(/^src\//, ''))).join('');
   return read('head.html') + '<style>' + read('css/polices.css') + '</style>\n<style>\n' + read('css/style.css') + '</style>\n'
-    + read('body.html') + '<script>\n' + js + '</script>' + read('tail.html');
+    + read('body.html') + '<script>\n' + read('vendor/three.min.js') + '\n</script>\n' /* Three.js (MIT), pour le rendu 3D */
+    + '<script>\n' + js + '</script>' + read('tail.html');
 }
 
 if (require.main === module) {
