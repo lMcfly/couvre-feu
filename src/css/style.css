@@ -1251,3 +1251,9 @@ h3,.start-title,.set-tile b,.wn-h,#news-body .wn-h,.wn-hub-h,.beast-txt>b{-webki
 .rc-best b{font-size:22px}
 .rc-extra{grid-column:1/-1;margin:0;font-family:var(--type);font-size:13px;color:var(--ash)}
 @media (max-width:640px){.end-recap{grid-template-columns:1fr 1fr}.rc-best{grid-column:1/-1}}
+/* accueil : carte « ville en 3D » (PC) */
+.r3d-chip{display:flex;flex-direction:column;gap:2px;width:100%;margin:0 0 8px;padding:8px 12px;text-align:left;cursor:pointer;color:var(--bone);background:var(--grime),linear-gradient(90deg,rgba(90,12,10,.75),rgba(18,12,14,.85));background-size:256px 256px,100% 100%;border:1px solid #6e120e;border-left:3px solid var(--blood);border-radius:2px}
+.r3d-chip b{font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#ffb0a0}
+.r3d-chip small{font-family:var(--type);font-size:12px;color:var(--ash)}
+.r3d-chip.on{border-left-color:#7fd18b}.r3d-chip.on b{color:#a8e8b0}
+.r3d-chip:hover,.r3d-chip:focus-visible{border-color:var(--blood);outline:none}

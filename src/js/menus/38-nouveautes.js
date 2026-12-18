@@ -1,5 +1,23 @@
 // ---------- Nouveautés : journal des mises à jour (le plus récent en haut)
 const WN = [
+  { v: 88, d: '18 déc.', t: 'La rue prend vie (3D bêta)', s: 'Voitures, lampadaires, panneaux et réglages graphiques pour la 3D sur PC.', it: [
+    ['new', 'Voitures', 'Taxi, SUV, berline et sportive en vrais modèles, à la couleur de chaque voiture ; les épaves sont noircies.'],
+    ['new', 'Mobilier urbain', 'Vrais lampadaires, feux tricolores et panneaux le long des trottoirs.'],
+    ['new', 'Réglages 3D', 'Paramètres › Affichage : post-traitement (halo, grain, couleurs froides) et ombres de contact, plus gourmandes et coupées par défaut.'],
+    ['new', 'Accueil', 'Une carte permet d\'essayer la ville en 3D en un clic, sur PC.']
+  ] },
+  { v: 87, d: '18 déc.', t: 'La ville en 3D (bêta)', s: 'Option PC : la rue prend du relief, façon vue de dessus inclinée.', it: [
+    ['new', 'Rendu 3D (bêta)', 'Sur PC, Paramètres › Affichage › Rendu 3D : la rue passe en vraie 3D, caméra inclinée, lampe torche qui projette les ombres des zombies, façades en briques et lampadaires.'],
+    ['new', 'Vrais modèles', 'Zombies et survivants deviennent de vrais personnages animés : ils titubent, courent, frappent et tombent. Modèles libres de Quaternius.'],
+    ['new', 'Ambiance', 'Nuit noire, faisceau de lampe dans la poussière, halo des lumières, grain et couleurs froides.'],
+    ['up', 'À venir', 'Voitures détaillées, ombres de contact, puis le reste du jeu en 3D. La 2D reste le mode par défaut.']
+  ] },
+  { v: 83, d: '17 nov.', t: 'Grand ménage', s: 'Une relecture complète des dernières nouveautés, et une série de corrections.', it: [
+    ['fix', 'Planques', 'Plus de zombies d\'égout, de caisse ou de Père Noël qui débarquent dans les planques.'],
+    ['fix', 'Armes', 'L\'arme du secteur ramassée est bien à toi, même par-dessus une arme de fortune. Une arme de fortune ne devient plus gratuite d\'une nuit à l\'autre.'],
+    ['fix', 'Duo en ligne', 'Plus de sons en double chez l\'invité, bonne bouche d\'égout après une mort, et le récap de fin rempli chez les deux joueurs.'],
+    ['fix', 'Divers', 'Le boss du secteur attend que le Père Noël soit tombé, la lune rend leur vitesse aux zombies, et le Carnet résiste aux codes de transfert trafiqués.']
+  ] },
   { v: 82, d: '9 nov.', t: 'Radio, récap et Noël', s: 'La radio parle pendant la nuit, la nuit se raconte à la fin, et décembre arrive.', it: [
     ['new', 'Radio en mission', 'Radio Survivants grésille pendant la partie : hordes qui arrivent et leur direction, caisses larguées, météo, boss, et quelques nouvelles de la ville.'],
     ['new', 'Récap de la nuit', 'L\'écran de fin raconte ta nuit : meilleur moment, arme de la nuit, survivants sauvés. Le bouton Partager le récap en fait une image à envoyer.'],

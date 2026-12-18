@@ -143,13 +143,20 @@ $('btn-pause-settings').addEventListener('click', () => { game.audio.ui(); setHo
 $('btn-pause-back').addEventListener('click', () => { game.audio.ui(); $('pause-settings').hidden = true; $('pause-main').hidden = false; requestAnimationFrame(() => { $('btn-resume').focus({ preventScroll: true }); if (padCursor.on) padCursor.snapTo($('btn-resume')); }); });
 $('btn-map-go').addEventListener('click', () => game.mapContinue());
 $('btn-map-home').addEventListener('click', () => { game.audio.flame(false); game.setupDemo(); game.showScreen('scr-title'); refreshContinue(); });
+// accueil (PC) : essayer la ville en 3D en un clic ; la 2D reste le mode par défaut
+function refreshR3d() {
+  const el = $('r3d-chip'); if (!el) return; el.hidden = TOUCH; if (TOUCH) return;
+  el.innerHTML = Settings.r3d ? '<b>Rendu 3D activé</b><small>Bêta · lance une partie pour voir la ville en relief · cliquer pour revenir en 2D</small>' : '<b>Nouveau : la ville en 3D</b><small>Bêta PC · vue inclinée, ombres de la lampe, vrais modèles · cliquer pour activer</small>';
+  el.classList.toggle('on', !!Settings.r3d); el.setAttribute('aria-pressed', Settings.r3d ? 'true' : 'false');
+}
+$('r3d-chip').addEventListener('click', () => { Settings.r3d = !Settings.r3d; Settings.save(); for (const p of ['title', 'pause']) { const e = $(p + '-r3d'); if (e) e.checked = Settings.r3d; } refreshR3d(); game.audio.ui(); });
 function refreshHw() {
   const el = $('hw-chip'); if (!el) return; el.hidden = !HALLOWEEN && !NOEL; if (!HALLOWEEN && !NOEL) return;
   if (!HALLOWEEN) { el.innerHTML = Settings.santaHat ? '<b>🎅 Noël</b> tout le mois de décembre · la ville est sous la neige · bonnet du Père Noël gagné !' : `<b>🎅 Noël</b> tout le mois de décembre · zombies à bonnet abattus : ${Math.min(xmCount(), XM_GOAL)} / ${XM_GOAL}, puis le Père Noël zombie`; return; }
   el.innerHTML = Settings.pumpkin ? '<b>🎃 Halloween</b> jusqu\'au 2 novembre · citrouilles piégées, zombies déguisés · tête de citrouille gagnée !' : `<b>🎃 Halloween</b> jusqu'au 2 novembre · zombies déguisés abattus : ${hwCount()} / ${HW_GOAL} pour la tête de citrouille`;
 }
 function refreshSurvivalBtn() {
-  refreshHw();
+  refreshHw(); refreshR3d();
   const sv = $('btn-survival-title'), pa = $('btn-paradise-title');
   sv.disabled = !Settings.survival; sv.classList.toggle('locked', !Settings.survival); $('surv-sub').textContent = Settings.survival ? 'Vagues sans fin sur la Place de la Mairie' : 'Verrouillé · termine la campagne une fois';
   pa.disabled = !Settings.paradise;

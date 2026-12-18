@@ -27,7 +27,8 @@ function optionsHTML(pre, cat) {
   const seg = (label, list, attr) => `<div class="set-row" role="group" aria-label="${label}"><span class="set-l">${label}</span><span class="sseg">${list.map(([k, v, on]) => `<button type="button" class="btn sm" ${attr}="${k}" aria-pressed="${on}">${v}</button>`).join('')}</span></div>`;
   const opt = (key, list, cur) => seg(list.label, list.v.map(([k, v]) => [k, v, cur === k]), `data-opt="${key}" data-val`);
   if (cat === 'son') return rg('Volume', `${pre}-vol`, 'min="0" max="1" step="0.05" data-fmt="pct"', Settings.vol, pct(Settings.vol)) + rg('Musique', `${pre}-music`, 'min="0" max="1" step="0.05" data-fmt="pct"', Settings.music, pct(Settings.music));
-  if (cat === 'affichage') return sw('Pluie', `id="${pre}-rain"`, Settings.rain) + sw('Rendu 3D (bêta)', `id="${pre}-r3d"`, Settings.r3d, 'Vue inclinée, ombres de la lampe torche') + sw('Brouillard', `id="${pre}-fog"`, Settings.fog)
+  if (cat === 'affichage') return sw('Pluie', `id="${pre}-rain"`, Settings.rain) + sw('Rendu 3D (bêta)', `id="${pre}-r3d"`, Settings.r3d, 'Vue inclinée, ombres de la lampe torche')
+      + (TOUCH ? '' : sw('3D · post-traitement', `id="${pre}-r3dpost"`, Settings.r3dPost !== false, 'Halo des lumières, grain, couleurs froides') + sw('3D · ombres de contact', `id="${pre}-r3dao"`, !!Settings.r3dAO, 'Plus de relief, demande une bonne carte graphique')) + sw('Brouillard', `id="${pre}-fog"`, Settings.fog)
     + opt('quality', { label: 'Qualité', v: [['auto', 'Auto'], ['high', 'Haute'], ['eco', 'Éco']] }, Settings.quality)
     + seg('Taille de l\'interface', Object.entries(UI_SIZES).map(([k, v]) => [k, v[0], Settings.ui === k]), 'data-ui');
   if (cat === 'commandes') return TOUCH ? opt('btnSize', { label: 'Taille des boutons', v: [['petit', 'Petits'], ['normal', 'Normaux'], ['grand', 'Grands']] }, Settings.btnSize)
@@ -62,8 +63,9 @@ function setHome(el, quiet) { if (typeof el === 'string') el = $(el); if (!el ||
 function setBack() { for (const el of document.querySelectorAll('.set-wrap')) if (el.offsetParent && el.querySelector('.set-page:not([hidden])')) { setHome(el); return true; } return false; }
 function bindOptions(pre) {
   const el = $('opts-' + pre); setShell(el); for (const c of el.querySelectorAll('[data-opts]')) if (TOUCH || c.dataset.opts !== 'commandes') c.innerHTML = optionsHTML(pre, c.dataset.opts); setSums(el);
-  const sync = () => { for (const p of ['title', 'pause']) { const e = $(p + '-rain'); if (!e) continue; e.checked = Settings.rain; $(p + '-r3d').checked = Settings.r3d; $(p + '-fog').checked = Settings.fog; $(p + '-vol').value = Settings.vol; $(p + '-music').value = Settings.music; } };
-  $(pre + '-r3d').addEventListener('change', e => { Settings.r3d = e.target.checked; Settings.save(); sync(); });
+  const sync = () => { for (const p of ['title', 'pause']) { const e = $(p + '-rain'); if (!e) continue; e.checked = Settings.rain; $(p + '-r3d').checked = Settings.r3d; if ($(p + '-r3dpost')) { $(p + '-r3dpost').checked = Settings.r3dPost !== false; $(p + '-r3dao').checked = !!Settings.r3dAO; } $(p + '-fog').checked = Settings.fog; $(p + '-vol').value = Settings.vol; $(p + '-music').value = Settings.music; } };
+  if ($(pre + '-r3dpost')) { $(pre + '-r3dpost').addEventListener('change', e => { Settings.r3dPost = e.target.checked; Settings.save(); sync(); }); $(pre + '-r3dao').addEventListener('change', e => { Settings.r3dAO = e.target.checked; Settings.save(); sync(); }); }
+  $(pre + '-r3d').addEventListener('change', e => { Settings.r3d = e.target.checked; Settings.save(); sync(); if (typeof refreshR3d === 'function') refreshR3d(); });
   $(pre + '-rain').addEventListener('change', e => { Settings.rain = e.target.checked; Settings.save(); game.audio.applyVolume(); sync(); });
   $(pre + '-fog').addEventListener('change', e => { Settings.fog = e.target.checked; Settings.save(); sync(); });
   $(pre + '-vol').addEventListener('input', e => { Settings.vol = +e.target.value; Settings.save(); game.audio.applyVolume(); sync(); });

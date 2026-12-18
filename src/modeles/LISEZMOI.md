@@ -2,11 +2,12 @@
 
 Modèles **CC0 (domaine public) de Quaternius** (https://quaternius.com), copies des licences dans ce dossier (`LICENCE-*.txt`).
 Ils servent au rendu 3D optionnel (`src/js/rendu/22b-monde-3d.js`). `tools/build.js` les met en base64 dans `window.MODELES_3D`
-(balise `<script>` placée avant le script du jeu). Poids total : environ 1 Mo (budget : 6 Mo).
+(balise `<script>` placée avant le script du jeu). Poids total : environ 1,5 Mo (budget : 6 Mo).
 
 | Fichier | Contenu | Source |
 |---|---|---|
 | `perso.glb` | personnage de base (corps seul, 1 texture 512 px) + 12 animations | Universal Base Characters (standard) + Universal Animation Library (standard) |
+| `voitures.glb` | 4 voitures (berline, SUV, sportive, taxi), 1 à 2 k sommets chacune, couleurs unies, matériau « Body » blanc teinté par le jeu (couleur de l'obstacle, épave noircie) | Realistic Car Pack (Nov 2018) |
 | `facade.glb` | pièces modulaires de façade en briques (fenêtre, rez-de-chaussée, plein, corniche, colonne, vitrine métal, climatiseur) | Downtown City MegaKit |
 
 ## Refaire les fichiers (hors dépôt, rien n'est ajouté aux dépendances du jeu)
@@ -21,5 +22,20 @@ Ils servent au rendu 3D optionnel (`src/js/rendu/22b-monde-3d.js`). `tools/build
 5. Copier les deux `.glb` ici. Pas de Draco ni de meshopt : `GLTFLoader` lit la quantification sans décodeur.
    (Les chemins des scripts sont à adapter à l'arborescence du dossier de travail.)
 
+Voitures : télécharger le zip « Realistic Car Pack » (OBJ), puis `npx obj2gltf -b -i X.obj -o carsout/X.glb` pour NormalCar1, SUV, SportsCar, Taxi,
+puis `node pipeline/build-voitures.mjs carsout/` (fusion, matériau de carrosserie renommé « Body » en blanc, quantification ; pas de texture).
+L'axe long des modèles est Z ; le jeu les recentre, les met à l'échelle du rectangle de l'obstacle et les oriente (`buildCars`).
+
+Post-traitement (pas de modèle) : `src/vendor/three-postprocessing.js` contient aussi SSAOPass (three r158, sans SimplexNoise) et une passe de netteté maison.
+`?noao` coupe l'occlusion ambiante, `?nopost` coupe tout le post-traitement.
+
 Chargement : `src/vendor/three-gltf.js` (GLTFLoader + SkeletonUtils de three r158, convertis en script classique).
 Échelle : environ 24 px de jeu par mètre.
+
+## rue.glb : mobilier urbain (lampadaire, feu tricolore, panneaux)
+- Source : « Modular Street Pack » de Quaternius (CC0), page itch.io `quaternius.itch.io/lowpoly-modular-street`, dossier `FBX/`
+  (`Streetlight_Single`, `TrafficLight`, `Sign_Stop`, `Sign_NoParking`, `Sign_Triangle`).
+- Conversion avec Blender 4.5 LTS sans interface (téléchargé sur download.blender.org, rien à installer dans le dépôt) :
+  `blender -b --factory-startup --python pipeline/build-rue.py -- <dossier des fbx> rue-brut.glb`
+- Puis quantification : `npx @gltf-transform/cli quantize rue-brut.glb rue.glb` (81 Ko, sans texture).
+- Objets nommés `Lampadaire`, `Feu`, `Stop`, `Interdit`, `Triangle` ; hauteurs d'origine environ 1,09 / 0,87 / 0,54 unité.

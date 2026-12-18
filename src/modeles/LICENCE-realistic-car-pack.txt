@@ -1,0 +1,4 @@
+Realistic Car Pack (Nov 2018) par Quaternius (https://quaternius.com)
+Licence : CC0 1.0 (domaine public) - utilisation libre, y compris commerciale, sans attribution obligatoire.
+https://creativecommons.org/publicdomain/zero/1.0/
+Modèles utilisés dans voitures.glb : NormalCar1, SUV, SportsCar, Taxi (OBJ convertis puis quantifiés).

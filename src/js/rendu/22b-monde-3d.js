@@ -9,7 +9,7 @@ const Rendu3D = {
   statics: null, levelRef: null, obsRef: null, obsN: -1, lampRef: null, lampN: -1, lampHeads: [],
   zomb: null, pl: new Map(), pk: new Map(), mats: {}, colCache: new Map(),
   amb: null, fill: null, spot: null, spotT: null, beam: null, flash: null, lampsL: [], lampSel: [], boomL: [],
-  ground: null, street: null, comp: null, bloom: null, grade: null, post: true, roofs: {}, env: null, bullets: null, parts: null,
+  ground: null, street: null, comp: null, bloom: null, grade: null, post: true, ao: null, sharp: null, noAO: false, carList: [], carMeshes: [], roofs: {}, env: null, bullets: null, parts: null,
   v: null, o: null, c: null, ray: null, plane: null, urlOn: false, noPost: false, M: null, mState: 0, clips: null, actors: [], free: [], sel: [], frame: 0, lastT: 0, facadeOn: false, nAct: 0, NA: 40,
   KC: { building: 0x3a3a3e, car: 0x6a3a30, kiosk: 0x4a5a4a, barrel: 0x6a4a1c, barrier: 0x8a7a2a, dumpster: 0x2f4a38, sandbags: 0x6a6048, parapet: 0x4a4a4a, machine: 0x4a4e58, gate: 0x555a60 },
   // couleurs des personnages jouables : [vêtement, peau]
@@ -50,9 +50,9 @@ const Rendu3D = {
     if (this.mState !== 0) return; if (!window.MODELES_3D || !THREE.GLTFLoader) { this.mState = -1; return; }
     this.mState = 1;
     const dec = b64 => { const t = atob(b64), n = t.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = t.charCodeAt(i); return u.buffer; };
-    const ld = new THREE.GLTFLoader(), out = {}; let left = 2;
+    const ks = ['perso', 'facade', 'voitures'].concat(window.MODELES_3D.rue ? ['rue'] : []), ld = new THREE.GLTFLoader(), out = {}; let left = ks.length;
     const fin = () => { if (--left === 0 && this.mState === 1) { try { this.prepModels(out); this.mState = 2; } catch (e) { this.mState = -1; } } };
-    for (const k of ['perso', 'facade']) { try { ld.parse(dec(window.MODELES_3D[k]), '', g => { out[k] = g; fin(); }, () => { this.mState = -1; }); } catch (e) { this.mState = -1; } }
+    for (const k of ks) { try { ld.parse(dec(window.MODELES_3D[k]), '', g => { out[k] = g; fin(); }, () => { this.mState = -1; }); } catch (e) { this.mState = -1; } }
   },
   // attributs en flottants (les glTF sont quantifiés) pour pouvoir cuire une matrice dans la géométrie
   toFloat(g) { for (const k of Object.keys(g.attributes)) { const a = g.attributes[k]; if (a.array instanceof Float32Array && !a.normalized) continue; const n = a.count, sz = a.itemSize, arr = new Float32Array(n * sz); for (let i = 0; i < n; i++) { arr[i * sz] = a.getX(i); if (sz > 1) arr[i * sz + 1] = a.getY(i); if (sz > 2) arr[i * sz + 2] = a.getZ(i); if (sz > 3) arr[i * sz + 3] = a.getW(i); } g.setAttribute(k, new THREE.BufferAttribute(arr, sz)); } return g; },
@@ -69,6 +69,28 @@ const Rendu3D = {
       nd.traverse(m => { if (!m.isMesh) return; const g = this.toFloat(m.geometry.clone()); g.applyMatrix4(inv.clone().multiply(m.matrixWorld)); const mt = m.material, it = /FakeInterior/.test(mt.name), gl = /Glass/.test(mt.name); if (gl) { mt.depthWrite = false; mt.opacity = 0.3; } prims.push({ geo: g, mat: mt, interior: it }); });
       this.M.pieces[nm] = prims;
     }
+    // voitures : 4 modèles (axe long = Z), géométries cuites et recentrées (centre en x/z, roues à y = 0) ; le matériau « Body » est teinté par instance
+    this.M.cars = []; o.voitures.scene.updateMatrixWorld(true);
+    for (const nm of ['NormalCar1', 'SUV', 'SportsCar', 'Taxi']) {
+      const prims = [], bb = new THREE.Box3();
+      o.voitures.scene.traverse(m => { if (!m.isMesh) return; let a = m; while (a.parent && a.parent !== o.voitures.scene) a = a.parent; if (a.name.indexOf(nm) !== 0) return;
+        const g = this.toFloat(m.geometry.clone()); g.applyMatrix4(m.matrixWorld); g.computeBoundingBox(); bb.union(g.boundingBox); prims.push({ geo: g, mat: m.material, body: m.material.name === 'Body' }); });
+      if (!prims.length) continue; const c = bb.getCenter(new THREE.Vector3());
+      for (const p of prims) { p.geo.translate(-c.x, -bb.min.y, -c.z); p.mat.roughness = 0.55; p.mat.metalness = 0.05; }
+      this.M.cars.push({ prims, w: bb.max.x - bb.min.x, l: bb.max.z - bb.min.z });
+    }
+    // mobilier urbain (rue.glb, converti avec Blender) : géométries cuites par objet, pied à y = 0 ; le verre du lampadaire reste sombre (la tête lumineuse s'allume à part)
+    this.M.rue = {};
+    if (o.rue) { o.rue.scene.updateMatrixWorld(true);
+      for (const nm of ['Lampadaire', 'Feu', 'Stop', 'Interdit', 'Triangle']) {
+        const nd = o.rue.scene.getObjectByName(nm); if (!nd) continue; const prims = [], bb = new THREE.Box3();
+        nd.traverse(m => { if (!m.isMesh) return; const g = this.toFloat(m.geometry.clone()); g.applyMatrix4(m.matrixWorld); g.computeBoundingBox(); bb.union(g.boundingBox);
+          const lum = /Light|Glass/.test(m.material.name); if (!lum) { m.material.roughness = 0.7; m.material.metalness = 0.2; }
+          prims.push({ geo: g, mat: lum ? new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.2, metalness: 0.3 }) : m.material, lum }); });
+        if (!prims.length) continue; const c = bb.getCenter(new THREE.Vector3());
+        for (const q of prims) { q.geo.translate(-c.x, -bb.min.y, -c.z); q.geo.computeBoundingBox(); }
+        this.M.rue[nm] = { prims, h: bb.max.y - bb.min.y };
+      } }
     this.mDark = new THREE.MeshBasicMaterial({ color: 0x090b10 }); this.mLit = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.6, 0.7) });
   },
   // un personnage animé (clone du perso de base), pour un zombie (k = 0) ou un joueur (k = 1)
@@ -150,8 +172,12 @@ const Rendu3D = {
       const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
       const cp = this.comp = new THREE.EffectComposer(this.R, rt);
       cp.addPass(new THREE.RenderPass(this.scene, this.cam));
+      // occlusion ambiante (SSAO) en demi-résolution : ombres de contact discrètes au pied des murs, voitures et personnages
+      if (!this.noAO && THREE.SSAOPass) { const ao = this.ao = new THREE.SSAOPass(this.scene, this.cam, 16, 16, 16), ss = ao.setSize.bind(ao);
+        ao.setSize = (w, h) => ss(Math.max(8, w >> 1), Math.max(8, h >> 1)); ao.kernelRadius = 40; ao.minDistance = 0.0002; ao.maxDistance = 0.009; ao.strength = 1; cp.addPass(ao); }
       this.bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.65, 0.82); cp.addPass(this.bloom);
       cp.addPass(new THREE.OutputPass());
+      this.sharp = new THREE.ShaderPass(THREE.SharpenShader); cp.addPass(this.sharp); /* netteté adaptative, après le tonemapping et avant le grain */
       this.grade = new THREE.ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uR: { value: new THREE.Vector2(1280, 720) } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
         fragmentShader: 'uniform sampler2D tDiffuse; uniform float uT; uniform vec2 uR; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); } void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, 0.78); c *= vec3(0.94, 0.99, 1.08); c = (c - 0.5) * 1.1 + 0.5 - 0.015; vec2 q = vUv - 0.5; float v = smoothstep(0.95, 0.25, length(q * vec2(1.0, 0.85))); c *= mix(0.55, 1.0, v); c += (h(vUv * uR + fract(uT)) - 0.5) * 0.03; gl_FragColor = vec4(max(c, 0.0), 1.0); }' });
@@ -178,25 +204,51 @@ const Rendu3D = {
       im.receiveShadow = true; im.castShadow = false; im.computeBoundingSphere(); grp.add(im);
     }
   },
+  // voitures : un InstancedMesh par (modèle, matériau) ; la carrosserie reçoit la couleur de l'obstacle (instanceColor), les épaves sont noircies
+  buildCars(cars, grp) {
+    const M = this.M.cars, od = new THREE.Object3D(), by = M.map(() => []);
+    for (const o of cars) { const hor = o.hor != null ? o.hor : o.w > o.h, k = Math.abs((o.x * 31 + o.y * 17) | 0) % M.length; by[k].push({ o, hor, flip: ((o.x * 7 + o.y) | 0) & 1 }); }
+    for (let k = 0; k < M.length; k++) {
+      const L = by[k], mod = M[k]; if (!L.length) continue;
+      for (const p of mod.prims) {
+        const im = new THREE.InstancedMesh(p.geo, p.mat, L.length);
+        for (let i = 0; i < L.length; i++) { const e = L[i], o = e.o, len = e.hor ? o.w : o.h, wid = e.hor ? o.h : o.w, s = len / mod.l;
+          od.position.set(o.x + o.w / 2, 0, o.y + o.h / 2); od.rotation.set(0, e.hor ? (e.flip ? Math.PI / 2 : -Math.PI / 2) : (e.flip ? 0 : Math.PI), 0); od.scale.set(wid / mod.w, s, s); od.updateMatrix(); im.setMatrixAt(i, od.matrix);
+          if (p.body) { this.carColor(o, this.c); im.setColorAt(i, this.c); } }
+        im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; grp.add(im);
+        if (p.body) { im.instanceColor.needsUpdate = true; this.carMeshes.push({ im, L }); }
+      }
+    }
+    for (const o of cars) this.carList.push({ o, w: !!o.wreck });
+  },
+  // couleur de carrosserie d'une voiture (teinte brûlée et sombre pour une épave)
+  carColor(o, c) { if (o.wreck) return c.setHex(0x1c1a18); (o.color ? c.set(o.color) : c.setHex(this.KC.car)); return c.multiplyScalar(1.7); /* la nuit mange la peinture : on l'éclaircit */ },
+  // une voiture détruite devient une épave : on met à jour la couleur de la carrosserie (seulement au changement d'état)
+  updCars() {
+    const cl = this.carList; for (let i = 0; i < cl.length; i++) { const e = cl[i]; if (e.w === !!e.o.wreck) continue; e.w = !!e.o.wreck;
+      for (const cm of this.carMeshes) { const j = cm.L.findIndex(x => x.o === e.o); if (j >= 0) { cm.im.setColorAt(j, this.carColor(e.o, this.c)); cm.im.instanceColor.needsUpdate = true; } } }
+  },
   // les objets de la scène d'un niveau (bâtiments, voitures, lampadaires…) : reconstruits seulement si les listes changent
   buildStatics(lv) {
     const sc = this.scene;
     if (this.statics) { sc.remove(this.statics); this.statics.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.isInstancedMesh) n.dispose(); }); }
-    const grp = this.statics = new THREE.Group(); this.lampHeads.length = 0;
+    const grp = this.statics = new THREE.Group(); this.lampHeads.length = 0; this.carList.length = 0; this.carMeshes.length = 0;
     const box = (x, y, w, h, z0, z1, col) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, z1 - z0, h), this.mat(col)); m.position.set(x + w / 2, (z0 + z1) / 2, y + h / 2); m.castShadow = true; m.receiveShadow = true; grp.add(m); return m; };
     const bz = o => Math.max(120, o.z) * (o.y > (ST + SB) / 2 ? 1.0 : 1.5) * (0.9 + (((o.seed || 1) * 7) % 10) / 40); /* côté sud plus bas : il masquerait la rue vue de la caméra */
     const bbox = (o, z) => { const hi = Math.floor((o.hue != null ? o.hue : 0.5) * 5) % 5, g = new THREE.BoxGeometry(o.w, z, o.h), uv = g.attributes.uv; for (let i = 8; i < 12; i++) uv.setXY(i, uv.getX(i) * o.w / 200, uv.getY(i) * o.h / 200); const m = new THREE.Mesh(g, this.bMats(hi, ((o.seed || 1) | 0) % 3)); m.position.set(o.x + o.w / 2, z / 2, o.y + o.h / 2); m.castShadow = true; m.receiveShadow = true; grp.add(m); return m; };
     // trottoirs surélevés le long de la rue
     box(0, ST, WORLD.w, 56, 0, 7, 0x35363b); box(0, SB - 56, WORLD.w, 56, 0, 7, 0x35363b);
-    let nw = 0; const blds = [];
+    let nw = 0; const blds = [], cars = [];
     for (const o of lv.obstacles) {
       if (o.kind === 'building' && o.y <= (ST + SB) / 2) { blds.push(o); nw += Math.max(0, Math.floor((o.w - 20) / 46)) * Math.max(0, Math.floor((bz(o) - 60) / 54)); }
       const low = LOWK.has(o.kind), z = o.kind === 'building' ? bz(o) : Math.max(14, low ? Math.min(o.z, 34) : o.z);
+      if (o.kind === 'car' && this.M && this.M.cars && this.M.cars.length) { cars.push(o); continue; }
       if (o.kind === 'car') { const col = o.color ? new THREE.Color(o.color).getHex() : this.KC.car; box(o.x, o.y, o.w, o.h, 6, z * 0.62, col); box(o.x + o.w * 0.22, o.y + o.h * 0.12, o.w * 0.5, o.h * 0.76, z * 0.62, z, 0x1a1e26); continue; }
       let col = this.KC[o.kind] || 0x4a4a4e; if (o.kind === 'building') { const hue = o.hue != null ? o.hue : 0.5; col = [0x4a443e, 0x3f4247, 0x524a40, 0x453e38, 0x4a4450][Math.floor(hue * 5) % 5]; }
       if (o.kind === 'building') { bbox(o, z); box(o.x - 2, o.y + o.h - 3, o.w + 4, 5, z, z + 5, 0x1c1d20); box(o.x - 2, o.y - 2, o.w + 4, 5, z, z + 5, 0x1c1d20); /* rebord de toit */ }
       else box(o.x, o.y, o.w, o.h, 0, z, col);
     }
+    if (cars.length) this.buildCars(cars, grp);
     // façades : cadres, vitres sombres et fenêtres éclairées (instanciés)
     this.facadeOn = this.mState === 2;
     if (this.facadeOn) this.facades(blds, bz, grp);
@@ -206,9 +258,22 @@ const Rendu3D = {
         for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const x = b.x + 33 + i * 46 + (b.w - 20 - cols * 46) / 2, y = 56 + j * 54, f = b.y + b.h + 0.4; od.position.set(x, y, f); od.updateMatrix(); fr.setMatrixAt(nf++, od.matrix); od.position.z = f + 0.5; od.updateMatrix(); if (r() < 0.28) li.setMatrixAt(nl++, od.matrix); else gl.setMatrixAt(ng++, od.matrix); } }
       fr.count = nf; gl.count = ng; li.count = nl; for (const m of [fr, gl, li]) { m.instanceMatrix.needsUpdate = true; m.frustumCulled = false; grp.add(m); }
     }
-    // lampadaires : poteau + tête lumineuse
-    { const pg = new THREE.CylinderGeometry(2.4, 3.2, 130, 6), hg = new THREE.SphereGeometry(6.5, 10, 8), pm = this.mat(0x2a2c30), hm = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.2, 1.1) });
-      for (const l of lv.lamps) { const p = new THREE.Mesh(pg, pm); p.position.set(l.x, 65, l.y); p.castShadow = true; grp.add(p); const h = new THREE.Mesh(hg, hm); h.position.set(l.x, 134, l.y); grp.add(h); this.lampHeads.push({ m: h, l }); } }
+    // lampadaires : vrai modèle (rue.glb) tourné vers la chaussée, sinon poteau ; tête lumineuse à part (s'éteint avec le lampadaire)
+    { const R = this.mState === 2 && this.M && this.M.rue, L = R && R.Lampadaire, hm = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.2, 1.1) }), od = new THREE.Object3D(), mid = (ST + SB) / 2;
+      if (L) {
+        const s = 150 / L.h, lp = L.prims.find(q => q.lum), hc = lp ? lp.geo.boundingBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, L.h * 0.95, 0), hg = new THREE.SphereGeometry(4.5, 10, 8);
+        const place = (im, list, sc, dx, dz) => { list.forEach((l, i) => { const n = l.y < mid; od.position.set(l.x + dx, 0, l.y + (n ? -dz : dz)); od.rotation.set(0, n ? 0 : Math.PI, 0); od.scale.setScalar(sc); od.updateMatrix(); im.setMatrixAt(i, od.matrix); }); im.frustumCulled = false; grp.add(im); };
+        for (const q of L.prims) { const im = new THREE.InstancedMesh(q.geo, q.mat, lv.lamps.length); im.castShadow = !q.lum; place(im, lv.lamps, s, 0, 0); }
+        for (const l of lv.lamps) { const n = l.y < mid, h = new THREE.Mesh(hg, hm); h.position.set(l.x + (n ? hc.x : -hc.x) * s, hc.y * s, l.y + (n ? hc.z : -hc.z) * s); grp.add(h); this.lampHeads.push({ m: h, l }); }
+        // panneaux et feux : un objet tous les trois lampadaires, sur le trottoir juste à côté
+        const kinds = ['Stop', 'Interdit', 'Triangle', 'Feu'].filter(k => R[k]), pos = {}; for (const k of kinds) pos[k] = [];
+        lv.lamps.forEach((l, i) => { if (kinds.length && i % 3 === 1) pos[kinds[(i / 3 | 0) % kinds.length]].push(l); });
+        for (const k of kinds) { if (!pos[k].length) continue; const M = R[k], sk = (k === 'Feu' ? 125 : 85) / M.h;
+          for (const q of M.prims) { const im = new THREE.InstancedMesh(q.geo, q.mat, pos[k].length); im.castShadow = true; place(im, pos[k], sk, 48, 4); } }
+      } else {
+        const pg = new THREE.CylinderGeometry(2.4, 3.2, 130, 6), hg = new THREE.SphereGeometry(6.5, 10, 8), pm = this.mat(0x2a2c30);
+        for (const l of lv.lamps) { const p = new THREE.Mesh(pg, pm); p.position.set(l.x, 65, l.y); p.castShadow = true; grp.add(p); const h = new THREE.Mesh(hg, hm); h.position.set(l.x, 134, l.y); grp.add(h); this.lampHeads.push({ m: h, l }); }
+      } }
     sc.add(grp); this.levelRef = lv; this.obsRef = lv.obstacles; this.obsN = lv.obstacles.length; this.lampRef = lv.lamps; this.lampN = lv.lamps.length;
   },
   show(on) { if (this.canvas && this.shown !== on) { this.shown = on; this.canvas.hidden = !on; canvas.style.background = on ? 'transparent' : ''; } }
@@ -227,8 +292,8 @@ mixin(Game, {
   place3d() {
     const T = Rendu3D, cm = T.cam, S = VS * DPR * (this.zoom || 1), vh = H / S, fov = 40, tilt = 1.08; /* 62° */
     const dist = vh / (2 * Math.tan(fov * Math.PI / 360)) * 0.92;
-    if (T.w !== W || T.h !== H) { T.w = W; T.h = H; T.R.setPixelRatio(Math.min(DPR, 1.5)); T.R.setSize(W / DPR, H / DPR, false); if (T.comp) { T.comp.setPixelRatio(Math.min(DPR, 1.5)); T.comp.setSize(W / DPR, H / DPR); T.grade.uniforms.uR.value.set(W / DPR, H / DPR); } }
     cm.aspect = W / H; cm.fov = fov; cm.updateProjectionMatrix();
+    if (T.w !== W || T.h !== H) { T.w = W; T.h = H; T.R.setPixelRatio(Math.min(DPR, 1.5)); T.R.setSize(W / DPR, H / DPR, false); if (T.comp) { T.comp.setPixelRatio(Math.min(DPR, 1.5)); T.comp.setSize(W / DPR, H / DPR); T.grade.uniforms.uR.value.set(W / DPR, H / DPR); if (T.sharp) T.sharp.uniforms.uR.value.set(W / DPR * Math.min(DPR, 1.5), H / DPR * Math.min(DPR, 1.5)); } }
     const tx = this.cam.x + this.shakeX, tz = this.cam.y + this.shakeY;
     cm.position.set(tx, Math.sin(tilt) * dist, tz + Math.cos(tilt) * dist); cm.lookAt(tx, 0, tz); cm.updateMatrixWorld(true);
   },
@@ -247,6 +312,7 @@ mixin(Game, {
     const T = Rendu3D, sc = T.scene, lv = this.level, t = this.time, o = T.o, col = T.c;
     T.show(true); this.place3d();
     if (T.levelRef !== lv || T.obsRef !== lv.obstacles || T.obsN !== lv.obstacles.length || T.lampRef !== lv.lamps || T.lampN !== lv.lamps.length || T.facadeOn !== (T.mState === 2)) T.buildStatics(lv);
+    T.updCars();
     // ambiance : nuit profonde au loin, un peu plus claire près du joueur (halo)
     { const a = (this.mode === 'secret' ? [58, 34, 56] : this.diff.ambient), k = 1 / 255 * 1.4; T.amb.color.setRGB(Math.min(0.2, a[0] * k + 0.04), Math.min(0.2, a[1] * k + 0.05), Math.min(0.3, a[2] * k + 0.1)); T.amb.intensity = this.blackoutT > 0 ? 0.2 : 0.5; }
     // lampe torche : le projecteur ombré suit l'état réel (batterie, clignotement, panne) ; le faisceau est un cône additif
@@ -356,9 +422,12 @@ mixin(Game, {
         const def = ty === 'blood' ? 0x8a1410 : ty === 'spark' ? 0xffc860 : ty === 'splash' ? 0x6aa83a : 0xcfc8b8; col.setHex(T.hex(q.color, def)); if (ty === 'blood') col.multiplyScalar(0.75); else if (ty === 'spark') col.multiplyScalar(1.6); P.m.setColorAt(n, col); n++; }
       P.m.count = n; P.m.instanceMatrix.needsUpdate = true; if (P.m.instanceColor) P.m.instanceColor.needsUpdate = true; }
     // image finale : avec post-traitement (bloom, ACES, étalonnage), sinon rendu direct avec tonemapping ACES
-    if (T.comp && T.post && !perfLow()) { T.grade.uniforms.uT.value = t; T.R.toneMapping = THREE.NoToneMapping; T.comp.render(); }
+    if (T.ao) T.ao.enabled = !!Settings.r3dAO; /* ombres de contact : réglage PC, coupé par défaut (coûteux) */
+    if (T.comp && T.post && Settings.r3dPost !== false && !perfLow()) { T.grade.uniforms.uT.value = t; T.R.toneMapping = THREE.NoToneMapping; T.comp.render(); }
     else { T.R.toneMapping = THREE.ACESFilmicToneMapping; T.R.render(sc, T.cam); }
   }
 });
+if (/[?&]noao\b/.test(location.search)) Rendu3D.noAO = true; /* ?noao coupe l'occlusion ambiante */
 if (/[?&]nopost\b/.test(location.search)) Rendu3D.noPost = true; /* ?nopost coupe le post-traitement */
 if (/[?&]3d\b/.test(location.search)) Rendu3D.urlOn = true; /* ?3d force le rendu 3D */
+window.__r3d = Rendu3D; /* poignée de débogage (tests) */
