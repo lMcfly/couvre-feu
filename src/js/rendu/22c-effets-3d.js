@@ -99,10 +99,11 @@ const Fx3D = {
         this.put(A, r.x - ca * 14, r.y - sa * 14, 14, 1, 0.8, 0.35, 1, 18);
         for (let i = 1; i < 7; i++) { this.put(A, r.x - ca * (14 + i * 9), r.y - sa * (14 + i * 9), 14, 1, 0.5, 0.15, 0.7 * (1 - i / 7), 13 - i); this.put(S, r.x - ca * (20 + i * 15), r.y - sa * (20 + i * 15), 14 + i * 2, 0.5, 0.5, 0.52, 0.3 * (1 - i / 7), 8 + i * 3.5); } }
       R.m.count = n; R.m.instanceMatrix.needsUpdate = true; o.rotation.set(0, 0, 0); }
-    { const G = this.grenades; let n = 0; o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1);
-      for (const th of g.throwables) { if (th.dead) continue;
-        if (n < G.N) { o.position.set(th.x, Math.max(0, th.z) + 5, th.y); o.updateMatrix(); G.m.setMatrixAt(n, o.matrix); col.setHex(th.kind === 'grenade' ? 0x4a5a3a : 0x9a2a22); G.m.setColorAt(n, col); n++; }
-        if (th.kind === 'decoy') { const bl = Math.floor(t * 6) % 2 === 0; if (bl) this.put(A, th.x, th.y, Math.max(0, th.z) + 11, 1, 0.25, 0.2, 0.9, 14); if (th.landed) this.put(A, th.x, th.y, 14, 1, 0.2, 0.15, 0.14 + (bl ? 0.1 : 0), 220); } }
+    { const G = this.grenades; let n = 0; o.rotation.set(0, 0, 0); o.scale.set(2, 2, 2); /* grenades et leurres grossis (rayon ≈ 10) : lisibles de loin, avec halo et mèche qui crépite */
+      for (const th of g.throwables) { if (th.dead) continue; const zz = Math.max(0, th.z) + 10, gr = th.kind === 'grenade', fl = 0.6 + 0.4 * Math.sin(t * 40 + th.x);
+        if (n < G.N) { o.position.set(th.x, zz, th.y); o.updateMatrix(); G.m.setMatrixAt(n, o.matrix); col.setHex(gr ? 0x7a9a58 : 0xd63a30); G.m.setColorAt(n, col); n++; }
+        if (gr) { this.put(A, th.x, th.y, zz, 1, 0.7, 0.3, 0.2 + 0.1 * fl, 46); this.put(A, th.x, th.y, zz + 11, 1, 0.9, 0.5, 0.75 + 0.25 * fl, 16 + 6 * fl); }
+        else { const bl = Math.floor(t * 6) % 2 === 0; this.put(A, th.x, th.y, zz, 1, 0.25, 0.2, 0.3 + (bl ? 0.3 : 0), 50); this.put(A, th.x, th.y, zz + 11, 1, 0.4, 0.3, bl ? 1 : 0.5, 18); if (th.landed) this.put(A, th.x, th.y, 14, 1, 0.2, 0.15, 0.14 + (bl ? 0.1 : 0), 220); } }
       G.m.count = n; G.m.instanceMatrix.needsUpdate = true; if (G.m.instanceColor) G.m.instanceColor.needsUpdate = true; }
     { const M = this.mines; let n = 0; o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1);
       for (const m of g.mines) { if (m.dead || n >= M.N) continue; o.position.set(m.x, 1.8, m.y); o.updateMatrix(); M.m.setMatrixAt(n, o.matrix); col.setHex(0xffffff); M.m.setColorAt(n, col); n++;

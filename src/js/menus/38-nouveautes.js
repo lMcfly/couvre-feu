@@ -1,5 +1,9 @@
 // ---------- Nouveautés : journal des mises à jour (le plus récent en haut)
 const WN = [
+  { v: 90, d: '21 déc.', t: 'Zombies réalistes (3D bêta)', s: 'Les zombies passent en haute qualité sur PC.', it: [
+    ['new', 'Zombies réalistes', 'Nouveau modèle détaillé, textures abîmées et ensanglantées : marche, course, trois attaques, cri, coup reçu et mort.'],
+    ['fix', 'Effets', 'Grenades et fusées-leurres bien visibles en vol ; plus de carrés verts au sol sous la pluie.']
+  ] },
   { v: 89, d: '21 déc.', t: 'Le feu et la pluie (3D bêta)', s: 'Les effets passent en 3D sur PC.', it: [
     ['new', 'Effets 3D', 'Flammes et braises, fumée, explosions avec boule de feu et onde au sol, voitures qui brûlent.'],
     ['new', 'Projectiles', 'Grenades, fusées-leurres, roquettes, crachats et flaques d\'acide, mines et lance-flammes visibles en 3D.'],

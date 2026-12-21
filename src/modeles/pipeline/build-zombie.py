@@ -35,6 +35,8 @@ for fbx, nom in ANIMS.items():
     neufs = [o for o in bpy.data.objects if o not in avant]
     act = next((o.animation_data.action for o in neufs if o.type == 'ARMATURE' and o.animation_data and o.animation_data.action), None)
     if act:
+        # os des animations (mixamorig:) renommés comme ceux du modèle, sinon rien ne bouge
+        for fc in act.fcurves: fc.data_path = fc.data_path.replace('mixamorig:', 'CityDeadOutfit:')
         act.name = nom; act.use_fake_user = True
         tr = arm.animation_data.nla_tracks.new(); tr.name = nom; tr.strips.new(nom, int(act.frame_range[0]), act)
     for o in neufs: bpy.data.objects.remove(o, do_unlink=True)

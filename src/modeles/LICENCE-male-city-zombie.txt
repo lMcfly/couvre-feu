@@ -1,0 +1,4 @@
+Male City Zombie (zombie.glb)
+Source : https://opengameart.org/content/male-city-zombie-ready-for-use-in-game-engines
+Licence : CC0 1.0 Universal (domaine public) - https://creativecommons.org/publicdomain/zero/1.0/
+Modifications : conversion FBX vers glTF (Blender 4.5), 10 animations nommees, textures redimensionnees en 1024 px, quantification.

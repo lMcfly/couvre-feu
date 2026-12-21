@@ -39,3 +39,11 @@ Chargement : `src/vendor/three-gltf.js` (GLTFLoader + SkeletonUtils de three r15
   `blender -b --factory-startup --python pipeline/build-rue.py -- <dossier des fbx> rue-brut.glb`
 - Puis quantification : `npx @gltf-transform/cli quantize rue-brut.glb rue.glb` (81 Ko, sans texture).
 - Objets nommés `Lampadaire`, `Feu`, `Stop`, `Interdit`, `Triangle` ; hauteurs d'origine environ 1,09 / 0,87 / 0,54 unité.
+
+## zombie.glb : zombie réaliste (« Male City Zombie »)
+- Source : OpenGameArt, `opengameart.org/content/male-city-zombie-ready-for-use-in-game-engines` (CC0 1.0, voir `LICENCE-male-city-zombie.txt`).
+  24 000 triangles, textures PBR (couleur, normale, ORM), squelette de type Mixamo (66 os).
+- Conversion avec Blender 4.5 LTS sans interface : `blender -b --factory-startup --python pipeline/build-zombie.py -- <dossier extrait> zombie-brut.glb`
+  (importe le FBX, branche les textures, copie les 10 animations sur l'armature : marche, course, attaque, attaque2, attaque3, cri, touche, attente, attente2, mort).
+- Puis `npx @gltf-transform/cli resize --width 1024 --height 1024 zombie-brut.glb z1.glb` et `npx @gltf-transform/cli quantize z1.glb zombie.glb` (≈ 2,9 Mo).
+- Dans le jeu (`22b-monde-3d.js`) : seuls les zombies animés l'utilisent (les joueurs gardent `perso.glb`) ; l'échelle est calée sur la hauteur du perso (`M.zk`).

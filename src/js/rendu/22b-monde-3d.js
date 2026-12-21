@@ -1,7 +1,6 @@
 // ============================================================ rendu : monde en 3D (maquette, Three.js)
 // Vue de dessus inclinée façon Dead Nation. La logique du jeu reste en 2D : monde (x, y) → Three (x, hauteur, y).
 // Le HUD, les menus et la BD restent dessinés en 2D sur le canvas #game, posé par-dessus #game3d.
-const ARMX = 0.9; /* bras de zombie levés devant eux (rotation locale des épaules) */
 const Rendu3D = {
   ok: null, /* WebGL disponible ? (null = pas encore testé) */
   R: null, scene: null, cam: null, canvas: null,
@@ -50,7 +49,7 @@ const Rendu3D = {
     if (this.mState !== 0) return; if (!window.MODELES_3D || !THREE.GLTFLoader) { this.mState = -1; return; }
     this.mState = 1;
     const dec = b64 => { const t = atob(b64), n = t.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = t.charCodeAt(i); return u.buffer; };
-    const ks = ['perso', 'facade', 'voitures'].concat(window.MODELES_3D.rue ? ['rue'] : []), ld = new THREE.GLTFLoader(), out = {}; let left = ks.length;
+    const ks = ['perso', 'facade', 'voitures'].concat(window.MODELES_3D.rue ? ['rue'] : [], window.MODELES_3D.zombie ? ['zombie'] : []), ld = new THREE.GLTFLoader(), out = {}; let left = ks.length;
     const fin = () => { if (--left === 0 && this.mState === 1) { try { this.prepModels(out); this.mState = 2; } catch (e) { this.mState = -1; } } };
     for (const k of ks) { try { ld.parse(dec(window.MODELES_3D[k]), '', g => { out[k] = g; fin(); }, () => { this.mState = -1; }); } catch (e) { this.mState = -1; } }
   },
@@ -61,7 +60,11 @@ const Rendu3D = {
     const LOW = /^(root|pelvis|thigh|calf|foot|ball)/, an = n => o.perso.animations.find(a => a.name === n);
     const sp = (c, low) => new THREE.AnimationClip(c.name + (low ? '_b' : '_h'), c.duration, c.tracks.filter(t => LOW.test(t.name) === low));
     this.clips = { idle: an('idle'), walk: an('walk'), jog: an('jog'), sprint: an('sprint'), jab: an('jab'), cross: an('cross'), death: an('death'), roll: an('roll'), pistolB: sp(an('pistol'), true), pistolH: sp(an('pistol'), false), jogB: sp(an('jog'), true), sprintB: sp(an('sprint'), true), shootH: sp(an('shoot'), false) };
-    this.M = { perso: o.perso.scene, pieces: {} };
+    this.M = { perso: o.perso.scene, pieces: {}, zombie: null, zk: 1 };
+    // zombie réaliste (Male City Zombie, CC0) : 10 animations nommées ; échelle calée sur la hauteur du perso de base
+    if (o.zombie) { const zc = n => o.zombie.animations.find(a => a.name === n), hh = sc => { sc.updateMatrixWorld(true); const b = new THREE.Box3(), v = new THREE.Vector3(); sc.traverse(m => { if (m.isBone) b.expandByPoint(m.getWorldPosition(v)); }); return b.max.y - b.min.y; }; /* hauteur d'après les os (la géométrie est quantifiée) */
+      this.zclips = {}; for (const n of ['marche', 'course', 'attaque', 'attaque2', 'attaque3', 'cri', 'touche', 'attente', 'mort']) this.zclips[n] = zc(n);
+      const hp = hh(o.perso.scene), hz = hh(o.zombie.scene); this.M.zombie = o.zombie.scene; this.M.zk = hp > 0 && hz > 0 ? hp / hz : 1; }
     // pièces de façade : géométries cuites dans le repère de la pièce
     o.facade.scene.updateMatrixWorld(true);
     for (const nm of ['Brick_Window_Square_Single', 'Brick_BottomTrim', 'Metal_FirstFloor_Window', 'Cornice_Brick_Center', 'Brick_Column_RedBricks']) {
@@ -95,14 +98,15 @@ const Rendu3D = {
   },
   // un personnage animé (clone du perso de base), pour un zombie (k = 0) ou un joueur (k = 1)
   newActor(k) {
-    const sc = THREE.SkeletonUtils.clone(this.M.perso), root = new THREE.Group(); let sm = null;
-    sc.traverse(m => { if (m.isSkinnedMesh) sm = m; });
+    const zm = !k && this.M.zombie, sc = THREE.SkeletonUtils.clone(zm ? this.M.zombie : this.M.perso), root = new THREE.Group(), sms = []; let sm = null;
+    sc.traverse(m => { if (m.isSkinnedMesh) { sms.push(m); sm = sm || m; } });
     if (!sm) return null;
-    sm.material = sm.material.clone(); sm.castShadow = true; sm.receiveShadow = true; sm.frustumCulled = false;
+    const mats = [];
+    for (const m of sms) { m.material = m.material.clone(); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; if (zm) { const mt = m.material; mt.specularIntensity = 0.35; mats.push({ m: mt, body: /Body/.test(mt.name) }); } }
     root.add(sc); root.visible = false; this.scene.add(root);
-    const mx = new THREE.AnimationMixer(sc), A = {}, C = this.clips;
-    for (const n of (k ? ['pistolB', 'jogB', 'sprintB', 'pistolH', 'shootH', 'roll'] : ['idle', 'walk', 'jog', 'sprint', 'jab', 'death'])) { const ac = A[n] = mx.clipAction(C[n]); ac.setEffectiveWeight(0); ac.play(); if (n === 'jab' || n === 'shootH' || n === 'roll') ac.setLoop(THREE.LoopOnce, 1), ac.clampWhenFinished = true; if (n === 'death') ac.setLoop(THREE.LoopOnce, 1), ac.clampWhenFinished = true; }
-    const ac = { k, root, sm, mx, A, z: null, w: {}, eph: 0, jab: 0, px: 0, py: 0, sp: 0, ts: 1, gun: null, arms: [sc.getObjectByName('upperarm_l'), sc.getObjectByName('upperarm_r')] };
+    const mx = new THREE.AnimationMixer(sc), A = {}, C = zm ? this.zclips : this.clips, ONCE = { jab: 1, shootH: 1, roll: 1, death: 1, attaque: 1, attaque2: 1, attaque3: 1, cri: 1, touche: 1, mort: 1 };
+    for (const n of (k ? ['pistolB', 'jogB', 'sprintB', 'pistolH', 'shootH', 'roll'] : zm ? ['attente', 'marche', 'course', 'attaque', 'attaque2', 'attaque3', 'cri', 'touche', 'mort'] : ['idle', 'walk', 'jog', 'sprint', 'jab', 'death'])) { const ac = A[n] = mx.clipAction(C[n]); ac.setEffectiveWeight(0); ac.play(); if (ONCE[n]) ac.setLoop(THREE.LoopOnce, 1), ac.clampWhenFinished = true; }
+    const ac = { k, zm, root, sm, mats, mx, A, z: null, w: {}, eph: 0, jab: 0, px: 0, py: 0, sp: 0, ts: 1, gun: null, ov: '', hf: 0 };
     for (const n of Object.keys(A)) ac.w[n] = 0;
     if (k) { const hand = sc.getObjectByName('hand_r'); if (hand) { const gun = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, 0.24), this.mat(0x1a1c1f)); gun.position.set(0, 0.02, 0.1); gun.castShadow = true; hand.add(gun); ac.gun = gun; } }
     this.actors.push(ac); return ac;
@@ -338,32 +342,40 @@ mixin(Game, {
     const now = performance.now() / 1000, dt = this.state === 'paused' ? 0 : Math.min(0.05, now - T.lastT); T.lastT = now;
     // zombies proches : acteurs animés (modèle 3D) ; les autres restent des formes simples instanciées
     { const sel = T.sel; let ns = 0;
-      if (T.mState === 2) {
+      if (T.mState === 2 && T.M.zombie) {
         if (!sel.length) for (let i = 0; i < T.NA; i++) sel.push({ z: null, d: 0 });
         const cx = this.cam.x, cy = this.cam.y;
         for (const z of this.zombies) { if (z.dead || z.type === 'boss' || z.type === 'dog') continue; const d = (z.x - cx) * (z.x - cx) + (z.y - cy) * (z.y - cy); if (d > 1300 * 1300) continue;
           if (ns < T.NA) { let k = ns++; while (k > 0 && sel[k - 1].d > d) { sel[k].z = sel[k - 1].z; sel[k].d = sel[k - 1].d; k--; } sel[k].z = z; sel[k].d = d; }
           else if (d < sel[T.NA - 1].d) { let k = T.NA - 1; while (k > 0 && sel[k - 1].d > d) { sel[k].z = sel[k - 1].z; sel[k].d = sel[k - 1].d; k--; } sel[k].z = z; sel[k].d = d; } }
         T.frame++; for (let i = 0; i < ns; i++) sel[i].z._r3 = T.frame;
-        for (const a of T.actors) { if (a.k || !a.root.visible) continue; if (a.z && a.z._r3 !== T.frame) { const z = a.z; z._act = null; a.z = null; if (z.dead) { a.eph = 1.4; a.A.death.reset().play(); a.A.death.setEffectiveWeight(1); for (const n of ['idle', 'walk', 'jog', 'sprint', 'jab']) { a.w[n] = 0; a.A[n].setEffectiveWeight(0); } a.w.death = 1; } else a.root.visible = false; }
+        for (const a of T.actors) { if (a.k || !a.root.visible) continue; if (a.z && a.z._r3 !== T.frame) { const z = a.z; z._act = null; a.z = null; if (z.dead) { a.eph = 2.2; a.A.mort.reset().play(); a.A.mort.setEffectiveWeight(1); for (const n in a.w) { a.w[n] = 0; a.A[n].setEffectiveWeight(0); } a.w.mort = 1; for (const q of a.mats) q.m.emissive.setRGB(0, 0, 0); } else a.root.visible = false; }
           if (!a.z && a.eph > 0) { a.eph -= dt; if (a.eph <= 0) a.root.visible = false; } }
         for (let i = 0; i < ns; i++) { const z = sel[i].z; if (z._act) continue;
           let a = null; for (const q of T.actors) if (!q.k && !q.root.visible) { a = q; break; } if (!a && T.actors.length < T.NA + 14) a = T.newActor(0); if (!a) break;
-          z._act = a; a.z = z; a.eph = 0; a.px = z.x; a.py = z.y; a.sp = 0; a.root.visible = true; a.jab = 0; for (const n of Object.keys(a.A)) { a.w[n] = n === 'walk' ? 1 : 0; a.A[n].setEffectiveWeight(a.w[n]); a.A[n].time = Math.random() * 1.2; }
-          const c = a.sm.material.color; if (!z._c3) z._c3 = [new THREE.Color(z.skin || '#8a9a7a'), new THREE.Color(z.cloth || '#444')];
-          c.setRGB(1.7, 2.1, 1.6); c.r *= 0.55 + 0.9 * z._c3[1].r; c.g *= 0.55 + 0.9 * z._c3[1].g; c.b *= 0.55 + 0.9 * z._c3[1].b; if (z.elite) c.setRGB(z.elite === 'gold' ? 2.2 : 2.4, z.elite === 'gold' ? 1.6 : 0.7, z.elite === 'gold' ? 0.3 : 0.1); }
+          z._act = a; a.z = z; a.eph = 0; a.px = z.x; a.py = z.y; a.sp = 0; a.root.visible = true; a.ov = ''; a.ovT = 0; a.hf = 0; for (const q of a.mats) q.m.emissive.setRGB(0, 0, 0); for (const n of Object.keys(a.A)) { a.w[n] = n === 'marche' ? 1 : 0; a.A[n].setEffectiveWeight(a.w[n]); a.A[n].time = Math.random() * 1.2; }
+          if (!z._c3) z._c3 = [new THREE.Color(z.skin || '#8a9a7a'), new THREE.Color(z.cloth || '#444')];
+          /* teinte légère par instance (la couleur se multiplie aux textures) ; élites dorées ou enflammées */
+          for (const q of a.mats) { const c = q.m.color; if (z.elite) c.setRGB(z.elite === 'gold' ? 2.2 : 2.4, z.elite === 'gold' ? 1.6 : 0.7, z.elite === 'gold' ? 0.3 : 0.1); else c.setRGB(1, 1, 1).lerp(z._c3[q.body ? 0 : 1], q.body ? 0.2 : 0.3).multiplyScalar(q.body ? 1.9 : 2.1); } }
         for (const a of T.actors) { if (a.k || !a.root.visible) continue; const z = a.z;
-          if (z) { const sc = (z.r || 13) / 13 * 32, d = z.dir || 0, mv = dt > 0 ? Math.hypot(z.x - a.px, z.y - a.py) / dt : a.sp; a.px = z.x; a.py = z.y; a.sp += (mv - a.sp) * Math.min(1, dt * 8);
+          if (z) { const sc = (z.r || 13) / 13 * 32 * T.M.zk, d = z.dir || 0, mv = dt > 0 ? Math.hypot(z.x - a.px, z.y - a.py) / dt : a.sp; a.px = z.x; a.py = z.y; a.sp += (mv - a.sp) * Math.min(1, dt * 8);
             a.root.position.set(z.x, 0, z.y); a.root.rotation.y = Math.PI / 2 - d; a.root.scale.set(sc, sc, sc);
-            const sp = a.sp, w = a.w, A = a.A; if (z.atkCd > 0.72 && a.jab <= 0) { a.jab = 0.8; A.jab.reset().play(); } a.jab -= dt;
-            const jw = a.jab > 0 ? 1 : 0, kk = Math.min(1, dt * 10);
-            const tg = [sp < 6 ? 1 : 0, sp >= 6 && sp < 85 ? 1 : 0, sp >= 85 && sp < 130 ? 1 : 0, sp >= 130 ? 1 : 0];
-            w.idle += (tg[0] * (1 - jw) - w.idle) * kk; w.walk += (tg[1] * (1 - jw) - w.walk) * kk; w.jog += (tg[2] * (1 - jw) - w.jog) * kk; w.sprint += (tg[3] * (1 - jw) - w.sprint) * kk; w.jab += (jw - w.jab) * Math.min(1, dt * 16);
-            A.idle.setEffectiveWeight(w.idle); A.walk.setEffectiveWeight(w.walk); A.jog.setEffectiveWeight(w.jog); A.sprint.setEffectiveWeight(w.sprint); A.jab.setEffectiveWeight(w.jab);
-            A.walk.setEffectiveTimeScale(Math.max(0.5, Math.min(1.7, sp / 34 * 0.75))); A.jog.setEffectiveTimeScale(Math.max(0.6, sp / 110)); A.sprint.setEffectiveTimeScale(Math.max(0.7, sp / 150));
-            const m = a.sm.material; if (z.hitFlash > 0) m.emissive.setRGB(0.7, 0.7, 0.7); else m.emissive.setRGB(0, 0, 0); }
-          if (dt > 0) a.mx.update(dt);
-          if (z && a.arms[0]) { a.arms[0].rotateX(ARMX); a.arms[1].rotateX(ARMX); } } }
+            const sp = a.sp, w = a.w, A = a.A, kk = Math.min(1, dt * 10);
+            /* gestes ponctuels : cri (hurleur), touché (début du flash), coup (au hasard parmi trois) ; le dernier déclenché reprend la main */
+            if (a.ovT > 0) { a.ovT -= dt; if (a.ovT <= 0) a.ov = ''; }
+            const hf = z.hitFlash > 0 ? 1 : 0, scr = z.type === 'screamer' && z.bState === 'scream';
+            if (scr && a.ov !== 'cri') { a.ov = 'cri'; a.ovT = 0.9; A.cri.reset().play(); }
+            else if (hf && !a.hf && !scr && a.ov !== 'cri') { a.ov = 'touche'; a.ovT = 0.45; A.touche.reset().play(); }
+            else if (z.atkCd > 0.72 && !a.ov) { a.ov = ['attaque', 'attaque2', 'attaque3'][(Math.random() * 3) | 0]; a.ovT = 0.85; A[a.ov].reset().play(); }
+            a.hf = hf;
+            const run = z.type === 'runner' || sp >= 100, tg = { attente: sp < 6 ? 1 : 0, marche: sp >= 6 && !run ? 1 : 0, course: sp >= 6 && run ? 1 : 0 };
+            for (const n of ['attente', 'marche', 'course']) w[n] += (tg[n] * (a.ov ? 0.05 : 1) - w[n]) * kk;
+            for (const n of ['attaque', 'attaque2', 'attaque3', 'cri', 'touche']) w[n] += ((a.ov === n ? 1 : 0) - w[n]) * Math.min(1, dt * 16);
+            /* poids normalisés à 1 : sinon le mixeur complète avec la pose d'origine (pose en T) pendant les fondus */
+            let sw = 0; for (const n in w) sw += w[n]; if (sw < 0.001) { w.attente = 1; sw = 1; } const isw = 1 / sw; for (const n in w) A[n].setEffectiveWeight(w[n] * isw);
+            A.marche.setEffectiveTimeScale(Math.max(0.5, Math.min(1.8, sp / 38))); A.course.setEffectiveTimeScale(Math.max(0.7, Math.min(1.5, sp / 150)));
+            const e = hf ? 0.7 : 0; for (const q of a.mats) q.m.emissive.setRGB(e, e, e); }
+          if (dt > 0) a.mx.update(dt); } }
       T.nAct = ns; }
     // zombies sans acteur : formes simples (titubent, bras qui oscillent, élites colorées, flash blanc quand touchés)
     { const Z = T.zomb; let n = 0;
@@ -419,9 +431,9 @@ mixin(Game, {
     // particules : sang, étincelles, éclaboussures (les autres types restent ignorés en 3D)
     { const P = T.parts; let n = 0; o.rotation.set(0, 0, 0);
       for (const q of this.particles) { if (q.dead || n >= P.N) continue; const ty = q.type; if (ty !== 'blood' && ty !== 'spark' && ty !== 'splash' && ty !== 'dot' && ty !== 'debris' && ty !== 'gib') continue;
-        const k = 0.45 + 0.55 * Math.max(0, q.life / q.max), sz = Math.max(1.2, (q.size || 2) * 1.2 * k), fl = (q.z || 0) < 1.5;
+        const k = 0.45 + 0.55 * Math.max(0, q.life / q.max), sz = ty === 'splash' ? Math.min(2.6, Math.max(1, (q.size || 1) * 0.6)) : Math.max(1.2, (q.size || 2) * 1.2 * k), fl = (q.z || 0) < 1.5;
         o.scale.set(sz * (fl ? 1.8 : 1), fl ? 0.6 : sz, sz * (fl ? 1.8 : 1)); o.position.set(q.x, Math.max(0.8, q.z || 0), q.y); o.updateMatrix(); P.m.setMatrixAt(n, o.matrix);
-        const def = ty === 'blood' ? 0x8a1410 : ty === 'spark' ? 0xffc860 : ty === 'splash' ? 0x6aa83a : ty === 'debris' ? 0x2a2724 : ty === 'gib' ? 0x6a1410 : 0xcfc8b8; col.setHex(T.hex(q.color, def)); if (ty === 'blood') col.multiplyScalar(0.75); else if (ty === 'spark') col.multiplyScalar(1.6); P.m.setColorAt(n, col); n++; }
+        const def = ty === 'blood' ? 0x8a1410 : ty === 'spark' ? 0xffc860 : ty === 'splash' ? 0x6a7684 : ty === 'debris' ? 0x2a2724 : ty === 'gib' ? 0x6a1410 : 0xcfc8b8; col.setHex(T.hex(q.color, def)); if (ty === 'blood') col.multiplyScalar(0.75); else if (ty === 'spark') col.multiplyScalar(1.6); P.m.setColorAt(n, col); n++; }
       P.m.count = n; P.m.instanceMatrix.needsUpdate = true; if (P.m.instanceColor) P.m.instanceColor.needsUpdate = true; }
     Fx3D.update(this, T, t); /* feu, fumée, explosions, projectiles, pluie */
     // image finale : avec post-traitement (bloom, ACES, étalonnage), sinon rendu direct avec tonemapping ACES
