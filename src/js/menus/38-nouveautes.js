@@ -1,5 +1,11 @@
 // ---------- Nouveautés : journal des mises à jour (le plus récent en haut)
 const WN = [
+  { v: 93, d: '21 déc.', t: 'Bosses, chiens et décor (3D bêta)', s: 'Des boss monstrueux, de vrais chiens zombies et un décor plus réaliste.', it: [
+    ['new', 'Boss monstrueux', 'Les sept boss deviennent des monstres difformes mais reconnaissables : bras énormes, excroissances, bosse, griffes et yeux rouges qui brillent dans le noir.'],
+    ['new', 'Chiens zombies', 'Un vrai chien au pelage sale et ensanglanté, qui trotte, galope, mord et s\'écroule.'],
+    ['fix', 'Zombies', 'Les bras des zombies suivent enfin leurs animations (ils ne marchent plus les bras en croix).'],
+    ['new', 'Décor 3D', 'Asphalte fissuré et taché avec relief, trottoirs en dalles, marquages usés, plaques d\'égout, façades sur tous les bâtiments, toits avec climatiseurs et cheminées, et vrais objets à ramasser (trousse, munitions, caisse, billets, grenade).']
+  ] },
   { v: 92, d: '21 déc.', t: 'Deux survivants, un duo libre', s: 'Le jeu se resserre sur Pedro et Fiona, avec un choix libre à deux.', it: [
     ['new', 'Pedro et Fiona', 'Le jeu ne garde que deux survivants : Pedro le gourmand et Fiona la Nordiste. Les autres personnages quittent la nuit.'],
     ['new', 'Duo libre', 'À deux, en local comme en ligne, chacun choisit Pedro ou Fiona : vous pouvez même prendre le même.'],

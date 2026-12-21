@@ -23,6 +23,8 @@
   "src/js/rendu/22-interface.js",
   "src/js/rendu/22b-monde-3d.js",
   "src/js/rendu/22c-effets-3d.js",
+  "src/js/rendu/22d-decor-3d.js",
+  "src/js/rendu/22e-monstres-3d.js",
   "src/js/jeu/23-progression.js",
   "src/js/bd/24-moteur.js",
   "src/js/bd/25-decors.js",

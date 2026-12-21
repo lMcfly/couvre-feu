@@ -1,0 +1,5 @@
+Chien zombie (chien.glb)
+Source : « 3d wolf » par NewDLC, OpenGameArt : https://opengameart.org/content/3d-wolf
+Licence : CC0 1.0 Universal (domaine public) - https://creativecommons.org/publicdomain/zero/1.0/
+Modifications : conversion FBX vers glTF (Blender 4.5, pipeline/build-chien.py), pelage sali et taché de sang,
+textures en 512 px WebP, quantification. Pas d'animation dans le fichier : les allures sont animées par le jeu.

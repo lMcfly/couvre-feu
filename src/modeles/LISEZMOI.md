@@ -59,3 +59,18 @@ Chargement : `src/vendor/three-gltf.js` (GLTFLoader + SkeletonUtils de three r15
 - Puis avec `npx @gltf-transform/cli` : `resize --width 512 --height 512`, `weld`, `simplify --ratio 0.55 --error 0.0008`, `webp --quality 80`, `quantize` (≈ 1,1 Mo par perso).
 - Dans le jeu (`22b-monde-3d.js`, `prepModels` et `newActor(1, perso)`) : un modèle par personnage, mêmes découpes haut/bas du corps que `perso.glb` ;
   repli sur `perso.glb` si un modèle manque. Cheveux en découpe alpha, légère lueur pour rester lisible dans le noir.
+
+## boss-*.glb : les sept boss monstrueux (MPFB / MakeHuman, CC0)
+- Même script `pipeline/build-persos.py`, table `BOSS` : humains MPFB sur le squelette « mixamo », costume reconnaissable
+  (contrôleur, speakerine, gardien du parking, chirurgien, Père Noël, shibanophile, abomination) puis difformités (fonction `monstre`) :
+  bras énormes, excroissances, bosse dans le dos, yeux rouges lumineux, griffes ; peau verdâtre et taches de sang.
+- Animations : fichiers FBX d'origine du « Male City Zombie » (os `mixamorig:*`, voir `LICENCE-male-city-zombie.txt`), recalées os par os
+  (`anims_zombie`) : marche, course, attaque, cri, touche, mort, attente.
+  `blender -b --python pipeline/build-persos.py -- boss-apercu sortie.png` ; `… -- boss-export chirurgien chirurgien-brut.glb`.
+- Puis `resize 512`, `weld`, `simplify --ratio 0.45`, `webp --quality 78`, `quantize`.
+- `zombie.glb` a été refait de la même façon (`… -- zombie-fix zombie.glb zombie-brut.glb`) : ses animations d'avant avaient les bras faux.
+- Dans le jeu : `src/js/rendu/22e-monstres-3d.js` (`Monstres3D`).
+
+## chien.glb : chien zombie (« 3d wolf », CC0)
+- Voir `LICENCE-3d-wolf.txt`. `blender -b --factory-startup --python pipeline/build-chien.py -- <dossier du FBX> chien-brut.glb`,
+  puis `resize 512`, `webp`, `quantize` (≈ 200 Ko). Les allures (trot, galop, morsure, chute) sont calculées par `Monstres3D.animDog`.

@@ -41,7 +41,7 @@ const Rendu3D = {
   // matériaux d'un bâtiment (6 faces : murs teintés, toit texturé), mis en cache par teinte et variante de toit
   bMats(hi, v) {
     const k = hi * 10 + v; let m = this.roofs[k]; if (m) return m;
-    const wall = this.mat([0x5a5248, 0x4a5058, 0x625848, 0x54483f, 0x5a4a5a][hi]), roof = new THREE.MeshStandardMaterial({ map: this.roofTex(v), roughness: 0.95, color: [0xffffff, 0xe8e4f0, 0xf0e8e0, 0xd8dce4, 0xf4ece4][hi] });
+    const wall = this.mat([0x5a5248, 0x4a5058, 0x625848, 0x54483f, 0x5a4a5a][hi]), roof = new THREE.MeshStandardMaterial({ map: this.roofTex(v), roughness: 0.95, emissive: 0xffffff, emissiveMap: this.roofTex(v), emissiveIntensity: 0.16, color: [0xffffff, 0xe8e4f0, 0xf0e8e0, 0xd8dce4, 0xf4ece4][hi] });
     return (this.roofs[k] = [wall, wall, roof, wall, wall, wall]);
   },
   // décodage paresseux des modèles glTF embarqués (base64 → GLTFLoader) ; tant qu'ils ne sont pas prêts, on garde les formes simples
@@ -49,7 +49,7 @@ const Rendu3D = {
     if (this.mState !== 0) return; if (!window.MODELES_3D || !THREE.GLTFLoader) { this.mState = -1; return; }
     this.mState = 1;
     const dec = b64 => { const t = atob(b64), n = t.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = t.charCodeAt(i); return u.buffer; };
-    const ks = ['perso', 'facade', 'voitures'].concat(window.MODELES_3D.rue ? ['rue'] : [], window.MODELES_3D.zombie ? ['zombie'] : [], Object.keys(window.MODELES_3D).filter(k => k.indexOf('perso-') === 0)), ld = new THREE.GLTFLoader(), out = {}; let left = ks.length;
+    const ks = ['perso', 'facade', 'voitures'].concat(window.MODELES_3D.rue ? ['rue'] : [], window.MODELES_3D.zombie ? ['zombie'] : [], Object.keys(window.MODELES_3D).filter(k => k.indexOf('perso-') === 0 || k.indexOf('boss-') === 0 || k === 'chien')), ld = new THREE.GLTFLoader(), out = {}; let left = ks.length;
     const fin = () => { if (--left === 0 && this.mState === 1) { try { this.prepModels(out); this.mState = 2; } catch (e) { this.mState = -1; } } };
     for (const k of ks) { try { ld.parse(dec(window.MODELES_3D[k]), '', g => { out[k] = g; fin(); }, () => { this.mState = -1; }); } catch (e) { this.mState = -1; } }
   },
@@ -102,6 +102,7 @@ const Rendu3D = {
         for (const q of prims) { q.geo.translate(-c.x, -bb.min.y, -c.z); q.geo.computeBoundingBox(); }
         this.M.rue[nm] = { prims, h: bb.max.y - bb.min.y };
       } }
+    Monstres3D.prep(o); /* boss monstrueux et chiens (22e-monstres-3d.js) */
     this.mDark = new THREE.MeshBasicMaterial({ color: 0x090b10 }); this.mLit = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.6, 0.7) });
   },
   // un personnage animé (clone du perso de base), pour un zombie (k = 0) ou un joueur (k = 1)
@@ -151,12 +152,8 @@ const Rendu3D = {
       this.flash = new THREE.Mesh(new THREE.SphereGeometry(9, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); this.flash.visible = false; sc.add(this.flash);
       for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xff9a3c, 0, 420, 2); sc.add(l); this.lampsL.push(l); this.lampSel.push({ d: 0, l: null }); }
       for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffaa66, 0, 300, 2); sc.add(l); this.boomL.push(l); }
-      // sol : asphalte du monde, bande de rue plus claire, ligne de milieu, flaques qui reflètent
-      const ta = this.asphalt('#17181c', 26), ts = this.asphalt('#232429', 34);
-      ta.repeat.set((WORLD.w + 2000) / 300, (WORLD.h + 2000) / 300); ts.repeat.set(WORLD.w / 300, (SB - ST) / 300);
-      const gg = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.w + 2000, WORLD.h + 2000), new THREE.MeshStandardMaterial({ map: ta, roughness: 0.92, metalness: 0 })); gg.rotation.x = -Math.PI / 2; gg.position.set(WORLD.w / 2, 0, WORLD.h / 2); gg.receiveShadow = true; sc.add(gg); this.ground = gg;
-      const st = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.w, SB - ST), new THREE.MeshStandardMaterial({ map: ts, roughness: 0.8, metalness: 0.02 })); st.rotation.x = -Math.PI / 2; st.position.set(WORLD.w / 2, 0.4, (ST + SB) / 2); st.receiveShadow = true; sc.add(st); this.street = st;
-      { const nd = Math.floor(WORLD.w / 90), dm = new THREE.InstancedMesh(new THREE.PlaneGeometry(44, 5), new THREE.MeshBasicMaterial({ color: 0x8a7a30 }), nd), o = new THREE.Object3D(); o.rotation.x = -Math.PI / 2; for (let i = 0; i < nd; i++) { o.position.set(i * 90 + 20, 0.9, (ST + SB) / 2); o.updateMatrix(); dm.setMatrixAt(i, o.matrix); } sc.add(dm); }
+      // sol : asphalte du monde et de la rue (couleur, rugosité, relief), ornières, marquages usés, plaques d'égout (22d-decor-3d.js)
+      { const G = Decor3D.buildGround(sc, WORLD, ST, SB); this.ground = G.ground; this.street = G.street; }
       { /* flaques sombres et brillantes : très lisses, elles reflètent les lampadaires (carte d'environnement générée) */
         const ec = document.createElement('canvas'); ec.width = 256; ec.height = 128; const eg = ec.getContext('2d'); const gr = eg.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#1a2440'); gr.addColorStop(1, '#05060a'); eg.fillStyle = gr; eg.fillRect(0, 0, 256, 128);
         for (let i = 0; i < 14; i++) { const x = Math.random() * 256, y = 20 + Math.random() * 70, rg = eg.createRadialGradient(x, y, 0, x, y, 14); rg.addColorStop(0, 'rgba(255,214,150,1)'); rg.addColorStop(1, 'rgba(255,170,80,0)'); eg.fillStyle = rg; eg.fillRect(x - 14, y - 14, 28, 28); }
@@ -250,10 +247,10 @@ const Rendu3D = {
     const bz = o => Math.max(120, o.z) * (o.y > (ST + SB) / 2 ? 1.0 : 1.5) * (0.9 + (((o.seed || 1) * 7) % 10) / 40); /* côté sud plus bas : il masquerait la rue vue de la caméra */
     const bbox = (o, z) => { const hi = Math.floor((o.hue != null ? o.hue : 0.5) * 5) % 5, g = new THREE.BoxGeometry(o.w, z, o.h), uv = g.attributes.uv; for (let i = 8; i < 12; i++) uv.setXY(i, uv.getX(i) * o.w / 200, uv.getY(i) * o.h / 200); const m = new THREE.Mesh(g, this.bMats(hi, ((o.seed || 1) | 0) % 3)); m.position.set(o.x + o.w / 2, z / 2, o.y + o.h / 2); m.castShadow = true; m.receiveShadow = true; grp.add(m); return m; };
     // trottoirs surélevés le long de la rue
-    box(0, ST, WORLD.w, 56, 0, 7, 0x35363b); box(0, SB - 56, WORLD.w, 56, 0, 7, 0x35363b);
+    Decor3D.sidewalk(grp, 0, ST, WORLD.w, 56, 7); Decor3D.sidewalk(grp, 0, SB - 56, WORLD.w, 56, 7);
     let nw = 0; const blds = [], cars = [];
     for (const o of lv.obstacles) {
-      if (o.kind === 'building' && o.y <= (ST + SB) / 2) { blds.push(o); nw += Math.max(0, Math.floor((o.w - 20) / 46)) * Math.max(0, Math.floor((bz(o) - 60) / 54)); }
+      if (o.kind === 'building') { blds.push(o); nw += Math.max(0, Math.floor((o.w - 20) / 46)) * Math.max(0, Math.floor((bz(o) - 60) / 54)); }
       const low = LOWK.has(o.kind), z = o.kind === 'building' ? bz(o) : Math.max(14, low ? Math.min(o.z, 34) : o.z);
       if (o.kind === 'car' && this.M && this.M.cars && this.M.cars.length) { cars.push(o); continue; }
       if (o.kind === 'car') { const col = o.color ? new THREE.Color(o.color).getHex() : this.KC.car; box(o.x, o.y, o.w, o.h, 6, z * 0.62, col); box(o.x + o.w * 0.22, o.y + o.h * 0.12, o.w * 0.5, o.h * 0.76, z * 0.62, z, 0x1a1e26); continue; }
@@ -262,6 +259,7 @@ const Rendu3D = {
       else box(o.x, o.y, o.w, o.h, 0, z, col);
     }
     if (cars.length) this.buildCars(cars, grp);
+    Decor3D.roofs(blds, bz, grp); /* climatiseurs, cheminées, aérations sur les toits */
     // façades : cadres, vitres sombres et fenêtres éclairées (instanciés)
     this.facadeOn = this.mState === 2;
     if (this.facadeOn) this.facades(blds, bz, grp);
@@ -385,10 +383,11 @@ mixin(Game, {
             const e = hf ? 0.7 : T.ZE; for (const q of a.mats) q.m.emissive.setRGB(e, e, e); }
           if (dt > 0) a.mx.update(dt); } }
       T.nAct = ns; }
+    const fM = Monstres3D.update(T, this, dt); /* boss et chiens en modèles animés */
     // zombies sans acteur : formes simples (titubent, bras qui oscillent, élites colorées, flash blanc quand touchés)
     { const Z = T.zomb; let n = 0;
       for (const z of this.zombies) {
-        if (z.dead || n >= Z.N || (z._act && z._r3 === T.frame)) continue;
+        if (z.dead || n >= Z.N || (z._act && z._r3 === T.frame) || z._r3m === fM) continue;
         const s = (z.r || 13) / 13; if (!z._c3) { z._c3 = [new THREE.Color(z.skin || '#8a9a7a'), new THREE.Color(z.cloth || '#444')]; }
         const d = z.dir || 0, cd = Math.cos(d), sd = Math.sin(d), wt = z.walkT || 0, sway = Math.sin(wt) * 0.16, arm = Math.sin(wt * 1.3), bob = Math.abs(Math.sin(wt)) * 1.5;
         o.rotation.set(sway, -d, -0.16); o.scale.set(s, s, s); o.position.set(z.x, 15 * s, z.y); o.updateMatrix(); Z.body.setMatrixAt(n, o.matrix);
@@ -430,11 +429,11 @@ mixin(Game, {
     // objets à ramasser
     { const M = T.pk, live = this.pickups;
       for (const pk of live) {
-        let m = M.get(pk);
-        if (!m) { const cc = pk.kind === 'med' ? 0x3fc86a : pk.kind === 'ammo' ? 0xe0b03a : pk.kind === 'crate' ? 0xe0321f : pk.kind === 'cash' || pk.kind === 'money' ? 0x7fd14a : 0x68b8e8; m = new THREE.Mesh(new THREE.BoxGeometry(12, 12, 12), new THREE.MeshStandardMaterial({ color: cc, emissive: cc, emissiveIntensity: 0.9 })); m.castShadow = true; sc.add(m); M.set(pk, m); }
-        m.position.set(pk.x, 12 + Math.sin(t * 3 + pk.x) * 3, pk.y); m.rotation.y = t * 1.5;
+        let e = M.get(pk);
+        if (!e) { e = Decor3D.makePickup(pk.kind); sc.add(e.grp); M.set(pk, e); }
+        const bob = Math.sin(t * 3 + pk.x) * 2.5; e.grp.position.set(pk.x, 0, pk.y); e.inner.position.y = e.inner.userData.base + 3 + bob; e.inner.rotation.y = t * 1.5 + pk.x; e.glow.material.opacity = 0.42 + Math.sin(t * 4 + pk.y) * 0.12;
       }
-      if (M.size !== live.length) for (const [pk, m] of M) if (pk.dead || !live.includes(pk)) { sc.remove(m); m.geometry.dispose(); m.material.dispose(); M.delete(pk); } }
+      if (M.size !== live.length) for (const [pk, e] of M) if (pk.dead || !live.includes(pk)) { sc.remove(e.grp); M.delete(pk); } }
     // traits de balles
     { const B = T.bullets; let n = 0; for (const b of this.bullets) { if (b.dead || n >= B.N) continue; const a = Math.atan2(b.vy, b.vx); o.rotation.set(0, -a, 0); o.scale.set(46, 1, 1); o.position.set(b.x - Math.cos(a) * 20, 26, b.y - Math.sin(a) * 20); o.updateMatrix(); B.m.setMatrixAt(n++, o.matrix); } B.m.count = n; B.m.instanceMatrix.needsUpdate = true; }
     // particules : sang, étincelles, éclaboussures (les autres types restent ignorés en 3D)
