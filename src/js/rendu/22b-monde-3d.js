@@ -9,7 +9,7 @@ const Rendu3D = {
   zomb: null, pl: new Map(), pk: new Map(), mats: {}, colCache: new Map(),
   amb: null, fill: null, spot: null, spotT: null, beam: null, flash: null, lampsL: [], lampSel: [], boomL: [],
   ground: null, street: null, comp: null, bloom: null, grade: null, post: true, ao: null, sharp: null, noAO: false, carList: [], carMeshes: [], roofs: {}, env: null, bullets: null, parts: null,
-  v: null, o: null, c: null, ray: null, plane: null, urlOn: false, noPost: false, M: null, mState: 0, clips: null, actors: [], free: [], sel: [], frame: 0, lastT: 0, facadeOn: false, nAct: 0, NA: 40,
+  v: null, o: null, c: null, ray: null, plane: null, urlOn: false, noPost: false, M: null, mState: 0, clips: null, pj: {}, actors: [], free: [], sel: [], frame: 0, lastT: 0, facadeOn: false, nAct: 0, NA: 40,
   KC: { building: 0x3a3a3e, car: 0x6a3a30, kiosk: 0x4a5a4a, barrel: 0x6a4a1c, barrier: 0x8a7a2a, dumpster: 0x2f4a38, sandbags: 0x6a6048, parapet: 0x4a4a4a, machine: 0x4a4e58, gate: 0x555a60 },
   // couleurs des personnages jouables : [vêtement, peau]
   PC: { pedro: [0xc84a2a, 0xc99366], fiona: [0x4a6ea8, 0xe0bc9c], zeus: [0x4a8a4a, 0xd2a67e], dobby: [0x8a6a4a, 0xb8a080], chewie: [0x7a4a24, 0x8a5a30], dragon: [0x3a8a4a, 0x7ab84a] },
@@ -49,7 +49,7 @@ const Rendu3D = {
     if (this.mState !== 0) return; if (!window.MODELES_3D || !THREE.GLTFLoader) { this.mState = -1; return; }
     this.mState = 1;
     const dec = b64 => { const t = atob(b64), n = t.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = t.charCodeAt(i); return u.buffer; };
-    const ks = ['perso', 'facade', 'voitures'].concat(window.MODELES_3D.rue ? ['rue'] : [], window.MODELES_3D.zombie ? ['zombie'] : []), ld = new THREE.GLTFLoader(), out = {}; let left = ks.length;
+    const ks = ['perso', 'facade', 'voitures'].concat(window.MODELES_3D.rue ? ['rue'] : [], window.MODELES_3D.zombie ? ['zombie'] : [], Object.keys(window.MODELES_3D).filter(k => k.indexOf('perso-') === 0)), ld = new THREE.GLTFLoader(), out = {}; let left = ks.length;
     const fin = () => { if (--left === 0 && this.mState === 1) { try { this.prepModels(out); this.mState = 2; } catch (e) { this.mState = -1; } } };
     for (const k of ks) { try { ld.parse(dec(window.MODELES_3D[k]), '', g => { out[k] = g; fin(); }, () => { this.mState = -1; }); } catch (e) { this.mState = -1; } }
   },
@@ -61,6 +61,14 @@ const Rendu3D = {
     const sp = (c, low) => new THREE.AnimationClip(c.name + (low ? '_b' : '_h'), c.duration, c.tracks.filter(t => LOW.test(t.name) === low));
     this.clips = { idle: an('idle'), walk: an('walk'), jog: an('jog'), sprint: an('sprint'), jab: an('jab'), cross: an('cross'), death: an('death'), roll: an('roll'), pistolB: sp(an('pistol'), true), pistolH: sp(an('pistol'), false), jogB: sp(an('jog'), true), sprintB: sp(an('sprint'), true), shootH: sp(an('shoot'), false) };
     this.M = { perso: o.perso.scene, pieces: {}, zombie: null, zk: 1 };
+    // persos joueurs réalistes (MPFB/MakeHuman, CC0) : un modèle par personnage, animations du perso de base transférées (mêmes noms d'os)
+    this.pj = {};
+    for (const k of Object.keys(o)) { if (k.indexOf('perso-') !== 0) continue; const g = o[k], cn = n => g.animations.find(a => a.name === n), LW = /^(root|pelvis|thigh|calf|foot|ball)/i;
+      const cs = (c, low) => new THREE.AnimationClip(c.name + (low ? '_b' : '_h'), c.duration, c.tracks.filter(t => LW.test(t.name) === low));
+      if (!cn('pistol') || !cn('jog') || !cn('sprint') || !cn('shoot') || !cn('roll')) continue;
+      g.scene.traverse(m => { if (!m.isMesh) return; const mt = m.material; if (mt.transparent) { mt.transparent = false; mt.alphaTest = 0.45; mt.depthWrite = true; mt.side = THREE.DoubleSide; }
+        if (mt.emissive) { mt.emissive.copy(mt.color).multiplyScalar(0.16); mt.emissiveMap = mt.map || null; } }); /* légère lueur propre : le joueur reste lisible hors du faisceau */
+      this.pj[k.slice(6)] = { scene: g.scene, clips: { pistolB: cs(cn('pistol'), true), pistolH: cs(cn('pistol'), false), jogB: cs(cn('jog'), true), sprintB: cs(cn('sprint'), true), shootH: cs(cn('shoot'), false), roll: cn('roll') } }; }
     // zombie réaliste (Male City Zombie, CC0) : 10 animations nommées ; échelle calée sur la hauteur du perso de base
     if (o.zombie) { const zc = n => o.zombie.animations.find(a => a.name === n), hh = sc => { sc.updateMatrixWorld(true); const b = new THREE.Box3(), v = new THREE.Vector3(); sc.traverse(m => { if (m.isBone) b.expandByPoint(m.getWorldPosition(v)); }); return b.max.y - b.min.y; }; /* hauteur d'après les os (la géométrie est quantifiée) */
       this.zclips = {}; for (const n of ['marche', 'course', 'attaque', 'attaque2', 'attaque3', 'cri', 'touche', 'attente', 'mort']) this.zclips[n] = zc(n);
@@ -97,16 +105,16 @@ const Rendu3D = {
     this.mDark = new THREE.MeshBasicMaterial({ color: 0x090b10 }); this.mLit = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.6, 0.7) });
   },
   // un personnage animé (clone du perso de base), pour un zombie (k = 0) ou un joueur (k = 1)
-  newActor(k) {
-    const zm = !k && this.M.zombie, sc = THREE.SkeletonUtils.clone(zm ? this.M.zombie : this.M.perso), root = new THREE.Group(), sms = []; let sm = null;
+  newActor(k, ch) {
+    const zm = !k && this.M.zombie, pj = k && this.pj && this.pj[ch], sc = THREE.SkeletonUtils.clone(zm ? this.M.zombie : pj ? pj.scene : this.M.perso), root = new THREE.Group(), sms = []; let sm = null;
     sc.traverse(m => { if (m.isSkinnedMesh) { sms.push(m); sm = sm || m; } });
     if (!sm) return null;
     const mats = [];
     for (const m of sms) { m.material = m.material.clone(); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; if (zm) { const mt = m.material; mt.specularIntensity = 0.35; mats.push({ m: mt, body: /Body/.test(mt.name) }); } }
     root.add(sc); root.visible = false; this.scene.add(root);
-    const mx = new THREE.AnimationMixer(sc), A = {}, C = zm ? this.zclips : this.clips, ONCE = { jab: 1, shootH: 1, roll: 1, death: 1, attaque: 1, attaque2: 1, attaque3: 1, cri: 1, touche: 1, mort: 1 };
+    const mx = new THREE.AnimationMixer(sc), A = {}, C = zm ? this.zclips : pj ? pj.clips : this.clips, ONCE = { jab: 1, shootH: 1, roll: 1, death: 1, attaque: 1, attaque2: 1, attaque3: 1, cri: 1, touche: 1, mort: 1 };
     for (const n of (k ? ['pistolB', 'jogB', 'sprintB', 'pistolH', 'shootH', 'roll'] : zm ? ['attente', 'marche', 'course', 'attaque', 'attaque2', 'attaque3', 'cri', 'touche', 'mort'] : ['idle', 'walk', 'jog', 'sprint', 'jab', 'death'])) { const ac = A[n] = mx.clipAction(C[n]); ac.setEffectiveWeight(0); ac.play(); if (ONCE[n]) ac.setLoop(THREE.LoopOnce, 1), ac.clampWhenFinished = true; }
-    const ac = { k, zm, root, sm, mats, mx, A, z: null, w: {}, eph: 0, jab: 0, px: 0, py: 0, sp: 0, ts: 1, gun: null, ov: '', hf: 0 };
+    const ac = { k, zm, pjc: pj ? ch : '', root, sm, mats, mx, A, z: null, w: {}, eph: 0, jab: 0, px: 0, py: 0, sp: 0, ts: 1, gun: null, ov: '', hf: 0 };
     for (const n of Object.keys(A)) ac.w[n] = 0;
     if (k) { const hand = sc.getObjectByName('hand_r'); if (hand) { const gun = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, 0.24), this.mat(0x1a1c1f)); gun.position.set(0, 0.02, 0.1); gun.castShadow = true; hand.add(gun); ac.gun = gun; } }
     this.actors.push(ac); return ac;
@@ -395,10 +403,11 @@ mixin(Game, {
       for (const m of [Z.body, Z.head, Z.armL, Z.armR]) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
     // joueurs en modèle 3D animé : jambes (marche/course) et torse (arme tenue, tir) combinés, orientés selon la visée
     if (T.mState === 2) for (const q of ps) {
-      let a = q._act; if (!a) { a = q._act = T.newActor(1); if (!a) continue; a.q = q; a.px = q.x; a.py = q.y; }
+      let a = q._act; if (a && a.pjc !== (T.pj[q.char] ? q.char : '')) { T.scene.remove(a.root); T.actors.splice(T.actors.indexOf(a), 1); a = q._act = null; } /* changement de personnage : nouveau modèle */
+      if (!a) { a = q._act = T.newActor(1, q.char); if (!a) continue; a.q = q; a.px = q.x; a.py = q.y; }
       const ch = T.PC[q.char] || T.PC.pedro, vis = !q.hidden && !q.dead; a.root.visible = vis;
       if (!vis) continue;
-      if (a.ch !== q.char) { a.ch = q.char; a.sm.material.color.setHex(q === this.p2 ? 0x6aa0e0 : ch[0]).lerp(T.c.setRGB(1, 1, 1), 0.35).multiplyScalar(1.7); }
+      if (a.ch !== q.char && !a.pjc) { a.ch = q.char; a.sm.material.color.setHex(q === this.p2 ? 0x6aa0e0 : ch[0]).lerp(T.c.setRGB(1, 1, 1), 0.35).multiplyScalar(1.7); }
       const sc = 32, mv = dt > 0 ? Math.hypot(q.x - a.px, q.y - a.py) / dt : a.sp; a.px = q.x; a.py = q.y; a.sp += (mv - a.sp) * Math.min(1, dt * 10);
       a.root.position.set(q.x, 0, q.y); a.root.rotation.y = Math.PI / 2 - (q.aim || 0); a.root.scale.set(sc, sc, sc);
       const A = a.A, w = a.w, kk = Math.min(1, dt * 12), sp = a.sp, rolling = q.rollT > 0 ? 1 : 0, mvf = Math.min(1, sp / 40) * (1 - rolling);

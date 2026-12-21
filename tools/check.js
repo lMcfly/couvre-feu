@@ -19,7 +19,7 @@ for (const f of order) if (!onDisk.includes(f)) warn(`src/ordre.json cite ${f}, 
 if (new Set(order).size !== order.length) warn('src/ordre.json cite un fichier deux fois');
 
 // 2. syntaxe du jeu assemblé (compilé sans être exécuté)
-const html = build(), m = html.match(/<script>\n((?:(?!<\/script>)[\s\S])*)<\/script>(?![\s\S]*<script>\n)/); /* le script du jeu : le dernier (le premier est Three.js) */
+const html = build(), i0 = html.lastIndexOf('<script>\n'), i1 = i0 < 0 ? -1 : html.indexOf('</script>', i0), m = i1 < 0 ? null : [null, html.slice(i0 + 9, i1)]; /* le script du jeu : le dernier (avant lui : Three.js et les modèles) */
 if (!m) warn('balise <script> introuvable dans le jeu assemblé');
 else try { new vm.Script(m[1], { filename: 'jeu.js' }); } catch (e) { warn(`syntaxe : ${e.message}\n${(e.stack || '').split('\n').slice(0, 3).join('\n')}`); }
 

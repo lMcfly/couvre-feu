@@ -46,4 +46,16 @@ Chargement : `src/vendor/three-gltf.js` (GLTFLoader + SkeletonUtils de three r15
 - Conversion avec Blender 4.5 LTS sans interface : `blender -b --factory-startup --python pipeline/build-zombie.py -- <dossier extrait> zombie-brut.glb`
   (importe le FBX, branche les textures, copie les 10 animations sur l'armature : marche, course, attaque, attaque2, attaque3, cri, touche, attente, attente2, mort).
 - Puis `npx @gltf-transform/cli resize --width 1024 --height 1024 zombie-brut.glb z1.glb` et `npx @gltf-transform/cli quantize z1.glb zombie.glb` (≈ 2,9 Mo).
-- Dans le jeu (`22b-monde-3d.js`) : seuls les zombies animés l'utilisent (les joueurs gardent `perso.glb`) ; l'échelle est calée sur la hauteur du perso (`M.zk`).
+- Dans le jeu (`22b-monde-3d.js`) : seuls les zombies animés l'utilisent (les joueurs ont leurs modèles `perso-*.glb`) ; l'échelle est calée sur la hauteur du perso (`M.zk`).
+
+## perso-*.glb : les six persos joueurs réalistes (MPFB / MakeHuman, CC0)
+- Fabriqués avec Blender 4.5 LTS + l'extension MPFB 2.0.18 et le pack « MakeHuman system assets » (CC0), voir `LICENCE-mpfb-makehuman.txt`.
+  MPFB s'installe dans Blender (hors dépôt) : `blender -b --command extension install-file -r user_default --enable mpfb.zip`,
+  puis le pack : `bpy.ops.mpfb.load_pack(filepath='makehuman_system_assets_cc0.zip')`.
+- Script : `pipeline/build-persos.py` (silhouette, peau, cheveux, habits teintés, accessoires modélisés, squelette `game_engine`,
+  transfert des 12 animations de `perso.glb` : mêmes noms d'os, rotations recalées os par os).
+  `blender -b --python pipeline/build-persos.py -- apercu sortie.png` (les six côte à côte) ;
+  `blender -b --python pipeline/build-persos.py -- export pedro pedro-brut.glb`.
+- Puis avec `npx @gltf-transform/cli` : `resize --width 512 --height 512`, `weld`, `simplify --ratio 0.55 --error 0.0008`, `webp --quality 80`, `quantize` (≈ 1,1 Mo par perso).
+- Dans le jeu (`22b-monde-3d.js`, `prepModels` et `newActor(1, perso)`) : un modèle par personnage, mêmes découpes haut/bas du corps que `perso.glb` ;
+  repli sur `perso.glb` si un modèle manque. Cheveux en découpe alpha, légère lueur pour rester lisible dans le noir.

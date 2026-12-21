@@ -1,5 +1,9 @@
 // ---------- Nouveautés : journal des mises à jour (le plus récent en haut)
 const WN = [
+  { v: 91, d: '21 déc.', t: 'Les six survivants en 3D (bêta)', s: 'Chaque personnage a son propre modèle détaillé sur PC.', it: [
+    ['new', 'Persos réalistes', 'Pedro et son sombrero, Fiona en ciré jaune, Zeus et sa barbe blanche, Dobby et ses grandes oreilles, Chewie en blouson de motard, Dragon et ses cornes.'],
+    ['new', 'Animations', 'Visée, tir, marche, course et roulade sur chaque personnage ; une légère lueur les garde lisibles dans le noir.']
+  ] },
   { v: 90, d: '21 déc.', t: 'Zombies réalistes (3D bêta)', s: 'Les zombies passent en haute qualité sur PC.', it: [
     ['new', 'Zombies réalistes', 'Nouveau modèle détaillé, textures abîmées et ensanglantées : marche, course, trois attaques, cri, coup reçu et mort.'],
     ['fix', 'Effets', 'Grenades et fusées-leurres bien visibles en vol ; plus de carrés verts au sol sous la pluie.']
