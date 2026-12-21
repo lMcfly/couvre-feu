@@ -1,5 +1,10 @@
 // ---------- Nouveautés : journal des mises à jour (le plus récent en haut)
 const WN = [
+  { v: 94, d: '21 déc.', t: 'Une 3D plus fluide', s: 'Le rendu 3D demande cinq fois moins d\'effort à la carte graphique.', it: [
+    ['fix', 'Fluidité', 'Zombies trois fois plus légers, ombres réservées aux plus proches, moins de lumières à calculer, voitures et lampadaires hors écran ignorés : environ 80 % de triangles en moins à chaque image.'],
+    ['new', 'Qualité automatique', 'Si la partie rame, la 3D baisse d\'elle-même la finesse des ombres, puis la résolution et le halo, jusqu\'à retrouver une image fluide. Le réglage « Haute » la garde au maximum.'],
+    ['fix', 'Moins d\'à-coups', 'Les zombies animés et les effets sont préparés au chargement plutôt qu\'en pleine vague.']
+  ] },
   { v: 93, d: '21 déc.', t: 'Bosses, chiens et décor (3D bêta)', s: 'Des boss monstrueux, de vrais chiens zombies et un décor plus réaliste.', it: [
     ['new', 'Boss monstrueux', 'Les sept boss deviennent des monstres difformes mais reconnaissables : bras énormes, excroissances, bosse, griffes et yeux rouges qui brillent dans le noir.'],
     ['new', 'Chiens zombies', 'Un vrai chien au pelage sale et ensanglanté, qui trotte, galope, mord et s\'écroule.'],

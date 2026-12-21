@@ -9,7 +9,7 @@ const Rendu3D = {
   zomb: null, pl: new Map(), pk: new Map(), mats: {}, colCache: new Map(),
   amb: null, fill: null, spot: null, spotT: null, beam: null, flash: null, lampsL: [], lampSel: [], boomL: [],
   ground: null, street: null, comp: null, bloom: null, grade: null, post: true, ao: null, sharp: null, noAO: false, carList: [], carMeshes: [], roofs: {}, env: null, bullets: null, parts: null,
-  v: null, o: null, c: null, ray: null, plane: null, urlOn: false, noPost: false, M: null, mState: 0, clips: null, pj: {}, ZE: 0.14, /* ZE : lueur propre des zombies (lisibles hors du faisceau) */ actors: [], free: [], sel: [], frame: 0, lastT: 0, facadeOn: false, nAct: 0, NA: 40,
+  v: null, o: null, c: null, ray: null, plane: null, urlOn: false, noPost: false, M: null, mState: 0, clips: null, pj: {}, ZE: 0.14, /* ZE : lueur propre des zombies (lisibles hors du faisceau) */ actors: [], free: [], sel: [], frame: 0, lastT: 0, facadeOn: false, nAct: 0, NA: 28, NL: 4, /* NA : zombies animés au plus (au-delà, formes instanciées) ; NL : lampadaires éclairants */
   KC: { building: 0x3a3a3e, car: 0x6a3a30, kiosk: 0x4a5a4a, barrel: 0x6a4a1c, barrier: 0x8a7a2a, dumpster: 0x2f4a38, sandbags: 0x6a6048, parapet: 0x4a4a4a, machine: 0x4a4e58, gate: 0x555a60 },
   // couleurs des personnages jouables : [vêtement, peau]
   PC: { pedro: [0xc84a2a, 0xc99366], fiona: [0xe0b020, 0xe0bc9c] },
@@ -50,7 +50,7 @@ const Rendu3D = {
     this.mState = 1;
     const dec = b64 => { const t = atob(b64), n = t.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = t.charCodeAt(i); return u.buffer; };
     const ks = ['perso', 'facade', 'voitures'].concat(window.MODELES_3D.rue ? ['rue'] : [], window.MODELES_3D.zombie ? ['zombie'] : [], Object.keys(window.MODELES_3D).filter(k => k.indexOf('perso-') === 0 || k.indexOf('boss-') === 0 || k === 'chien')), ld = new THREE.GLTFLoader(), out = {}; let left = ks.length;
-    const fin = () => { if (--left === 0 && this.mState === 1) { try { this.prepModels(out); this.mState = 2; } catch (e) { this.mState = -1; } } };
+    const fin = () => { if (--left === 0 && this.mState === 1) { try { this.prepModels(out); this.mState = 2; this.warm(); } catch (e) { this.mState = -1; } } };
     for (const k of ks) { try { ld.parse(dec(window.MODELES_3D[k]), '', g => { out[k] = g; fin(); }, () => { this.mState = -1; }); } catch (e) { this.mState = -1; } }
   },
   // attributs en flottants (les glTF sont quantifiés) pour pouvoir cuire une matrice dans la géométrie
@@ -115,11 +115,24 @@ const Rendu3D = {
     root.add(sc); root.visible = false; this.scene.add(root);
     const mx = new THREE.AnimationMixer(sc), A = {}, C = zm ? this.zclips : pj ? pj.clips : this.clips, ONCE = { jab: 1, shootH: 1, roll: 1, death: 1, attaque: 1, attaque2: 1, attaque3: 1, cri: 1, touche: 1, mort: 1 };
     for (const n of (k ? ['pistolB', 'jogB', 'sprintB', 'pistolH', 'shootH', 'roll'] : zm ? ['attente', 'marche', 'course', 'attaque', 'attaque2', 'attaque3', 'cri', 'touche', 'mort'] : ['idle', 'walk', 'jog', 'sprint', 'jab', 'death'])) { const ac = A[n] = mx.clipAction(C[n]); ac.setEffectiveWeight(0); ac.play(); if (ONCE[n]) ac.setLoop(THREE.LoopOnce, 1), ac.clampWhenFinished = true; }
-    const ac = { k, zm, pjc: pj ? ch : '', root, sm, mats, mx, A, z: null, w: {}, eph: 0, jab: 0, px: 0, py: 0, sp: 0, ts: 1, gun: null, ov: '', hf: 0 };
+    const ac = { k, zm, pjc: pj ? ch : '', root, sm, sms, sh: true, acc: 0, mats, mx, A, z: null, w: {}, eph: 0, jab: 0, px: 0, py: 0, sp: 0, ts: 1, gun: null, ov: '', hf: 0 };
     for (const n of Object.keys(A)) ac.w[n] = 0;
     if (k && !pj) { const hand = sc.getObjectByName('hand_r'); /* les persos réalistes ont leur pistolet dans le modèle */ if (hand) { const gun = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, 0.24), this.mat(0x1a1c1f)); gun.position.set(0, 0.02, 0.1); gun.castShadow = true; hand.add(gun); ac.gun = gun; } }
     this.actors.push(ac); return ac;
   },
+  // préchauffage : les acteurs zombies sont créés d'avance et les shaders compilés au chargement (sinon à-coups en partie)
+  warm() { try { if (this.M.zombie) while (this.actors.filter(a => !a.k).length < this.NA) { const a = this.newActor(0); if (!a) break; a.root.visible = true; }
+    this.R.compile(this.scene, this.cam); for (const a of this.actors) if (!a.k) a.root.visible = false; } catch (e) { } this.pf.w = 0; },
+  // qualité automatique de la 3D : si l'image dépasse ~22 ms en moyenne (moins de 45 i/s), on baisse d'un cran
+  // 0 : tout ; 1 : ombres 1024 + sans lissage multiple ; 2 : 80 % de résolution, sans halo ; 3 : 65 %, sans post-traitement ; dès 2, un peu moins de zombies animés
+  q: 0, pf: { t: 0, n: 0, w: 0 }, QS: [1, 1, 0.8, 0.65],
+  setQ(q) { q = Math.max(0, Math.min(3, q)); if (q === this.q) return; this.q = q; const sp = this.spot;
+    const ms = q === 0 ? (TOUCH ? 1024 : 2048) : q < 3 ? 1024 : 512; if (sp.shadow.mapSize.x !== ms) { sp.shadow.mapSize.set(ms, ms); if (sp.shadow.map) { sp.shadow.map.dispose(); sp.shadow.map = null; } }
+    if (this.comp && this.comp.renderTarget1) for (const rt of [this.comp.renderTarget1, this.comp.renderTarget2]) if (rt.samples !== (q === 0 ? 4 : 0)) { rt.samples = q === 0 ? 4 : 0; rt.dispose(); }
+    if (this.bloom) this.bloom.enabled = q < 2; this.post = q < 3; this.NA = q < 2 ? 28 : 22; this.w = 0; /* force le redimensionnement */ },
+  perfTick(dt) { const P = this.pf; if (Settings.quality === 'high' || dt <= 0 || dt > 0.25 || document.hidden) return;
+    if (P.w < 3) { P.w += dt; P.t = 0; P.n = 0; return; } /* on laisse passer les 3 premières secondes (chargements) */
+    P.t += dt; P.n++; if (P.t >= 2) { if (P.t / P.n > 0.022 && this.q < 3) { this.setQ(this.q + 1); P.w = 1.5; } P.t = 0; P.n = 0; } },
   // création paresseuse du moteur WebGL (une seule fois)
   init() {
     if (this.ok !== null) return this.ok;
@@ -150,8 +163,8 @@ const Rendu3D = {
           fragmentShader: 'uniform float uK; uniform float uT; varying float vA; varying vec3 vW; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); } void main(){ float d = 0.7 + 0.3 * h(floor(vW.xz * 0.4) + floor(uT * 5.0)); gl_FragColor = vec4(vec3(1.0, 0.9, 0.72) * vA * d * uK * 0.1, 1.0); }' }));
         bm.frustumCulled = false; bm.renderOrder = 5; sc.add(bm); }
       this.flash = new THREE.Mesh(new THREE.SphereGeometry(9, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); this.flash.visible = false; sc.add(this.flash);
-      for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xff9a3c, 0, 420, 2); sc.add(l); this.lampsL.push(l); this.lampSel.push({ d: 0, l: null }); }
-      for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffaa66, 0, 300, 2); sc.add(l); this.boomL.push(l); }
+      for (let i = 0; i < this.NL; i++) { const l = new THREE.PointLight(0xff9a3c, 0, 420, 2); sc.add(l); this.lampsL.push(l); this.lampSel.push({ d: 0, l: null }); }
+      for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0xffaa66, 0, 300, 2); sc.add(l); this.boomL.push(l); }
       // sol : asphalte du monde et de la rue (couleur, rugosité, relief), ornières, marquages usés, plaques d'égout (22d-decor-3d.js)
       { const G = Decor3D.buildGround(sc, WORLD, ST, SB); this.ground = G.ground; this.street = G.street; }
       { /* flaques sombres et brillantes : très lisses, elles reflètent les lampadaires (carte d'environnement générée) */
@@ -170,6 +183,7 @@ const Rendu3D = {
         const NP = 1500, pm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ fog: true }), NP); pm.count = 0; pm.frustumCulled = false; pm.setColorAt(0, new THREE.Color(1, 1, 1)); sc.add(pm); this.parts = { N: NP, m: pm }; }
       Fx3D.init(sc); /* effets : feu, fumée, explosions, météo (22c-effets-3d.js) */
       this.initPost(); this.loadModels();
+      if (Settings.quality === 'eco') this.setQ(2); /* mode économie : 80 % de résolution, sans halo */
       this.v = new THREE.Vector3(); this.o = new THREE.Object3D(); this.o.rotation.order = 'YXZ'; this.c = new THREE.Color(); this.ray = new THREE.Raycaster(); this.plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
       this.ok = true;
     } catch (e) { this.ok = false; }
@@ -216,16 +230,18 @@ const Rendu3D = {
   },
   // voitures : un InstancedMesh par (modèle, matériau) ; la carrosserie reçoit la couleur de l'obstacle (instanceColor), les épaves sont noircies
   buildCars(cars, grp) {
-    const M = this.M.cars, od = new THREE.Object3D(), by = M.map(() => []);
-    for (const o of cars) { const hor = o.hor != null ? o.hor : o.w > o.h, k = Math.abs((o.x * 31 + o.y * 17) | 0) % M.length; by[k].push({ o, hor, flip: ((o.x * 7 + o.y) | 0) & 1 }); }
-    for (let k = 0; k < M.length; k++) {
-      const L = by[k], mod = M[k]; if (!L.length) continue;
+    /* groupes par modèle et par tronçon de 1200 px : le culling ne dessine (et n'ombre) que les voitures proches de l'écran */
+    const M = this.M.cars, od = new THREE.Object3D(), by = new Map();
+    for (const o of cars) { const hor = o.hor != null ? o.hor : o.w > o.h, k = Math.abs((o.x * 31 + o.y * 17) | 0) % M.length, key = k + '_' + Math.floor((o.x + o.w / 2) / 1200);
+      if (!by.has(key)) by.set(key, { k, L: [] }); by.get(key).L.push({ o, hor, flip: ((o.x * 7 + o.y) | 0) & 1 }); }
+    for (const { k, L } of by.values()) {
+      const mod = M[k];
       for (const p of mod.prims) {
         const im = new THREE.InstancedMesh(p.geo, p.mat, L.length);
         for (let i = 0; i < L.length; i++) { const e = L[i], o = e.o, len = e.hor ? o.w : o.h, wid = e.hor ? o.h : o.w, s = len / mod.l;
           od.position.set(o.x + o.w / 2, 0, o.y + o.h / 2); od.rotation.set(0, e.hor ? (e.flip ? Math.PI / 2 : -Math.PI / 2) : (e.flip ? 0 : Math.PI), 0); od.scale.set(wid / mod.w, s, s); od.updateMatrix(); im.setMatrixAt(i, od.matrix);
           if (p.body) { this.carColor(o, this.c); im.setColorAt(i, this.c); } }
-        im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; grp.add(im);
+        im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); grp.add(im);
         if (p.body) { im.instanceColor.needsUpdate = true; this.carMeshes.push({ im, L }); }
       }
     }
@@ -273,14 +289,15 @@ const Rendu3D = {
     { const R = this.mState === 2 && this.M && this.M.rue, L = R && R.Lampadaire, hm = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.2, 1.1) }), od = new THREE.Object3D(), mid = (ST + SB) / 2;
       if (L) {
         const s = 150 / L.h, lp = L.prims.find(q => q.lum), hc = lp ? lp.geo.boundingBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, L.h * 0.95, 0), hg = new THREE.SphereGeometry(4.5, 10, 8);
-        const place = (im, list, sc, dx, dz) => { list.forEach((l, i) => { const n = l.y < mid; od.position.set(l.x + dx, 0, l.y + (n ? -dz : dz)); od.rotation.set(0, n ? 0 : Math.PI, 0); od.scale.setScalar(sc); od.updateMatrix(); im.setMatrixAt(i, od.matrix); }); im.frustumCulled = false; grp.add(im); };
-        for (const q of L.prims) { const im = new THREE.InstancedMesh(q.geo, q.mat, lv.lamps.length); im.castShadow = !q.lum; place(im, lv.lamps, s, 0, 0); }
+        const place = (im, list, sc, dx, dz) => { list.forEach((l, i) => { const n = l.y < mid; od.position.set(l.x + dx, 0, l.y + (n ? -dz : dz)); od.rotation.set(0, n ? 0 : Math.PI, 0); od.scale.setScalar(sc); od.updateMatrix(); im.setMatrixAt(i, od.matrix); }); im.computeBoundingSphere(); grp.add(im); };
+        const parT = list => { const m = new Map(); for (const l of list) { const c = Math.floor(l.x / 1200); if (!m.has(c)) m.set(c, []); m.get(c).push(l); } return [...m.values()]; }; /* tronçons de 1200 px : culling */
+        for (const ch of parT(lv.lamps)) for (const q of L.prims) { const im = new THREE.InstancedMesh(q.geo, q.mat, ch.length); im.castShadow = !q.lum; place(im, ch, s, 0, 0); }
         for (const l of lv.lamps) { const n = l.y < mid, h = new THREE.Mesh(hg, hm); h.position.set(l.x + (n ? hc.x : -hc.x) * s, hc.y * s, l.y + (n ? hc.z : -hc.z) * s); grp.add(h); this.lampHeads.push({ m: h, l }); }
         // panneaux et feux : un objet tous les trois lampadaires, sur le trottoir juste à côté
         const kinds = ['Stop', 'Interdit', 'Triangle', 'Feu'].filter(k => R[k]), pos = {}; for (const k of kinds) pos[k] = [];
         lv.lamps.forEach((l, i) => { if (kinds.length && i % 3 === 1) pos[kinds[(i / 3 | 0) % kinds.length]].push(l); });
         for (const k of kinds) { if (!pos[k].length) continue; const M = R[k], sk = (k === 'Feu' ? 125 : 85) / M.h;
-          for (const q of M.prims) { const im = new THREE.InstancedMesh(q.geo, q.mat, pos[k].length); im.castShadow = true; place(im, pos[k], sk, 48, 4); } }
+          for (const ch of parT(pos[k])) for (const q of M.prims) { const im = new THREE.InstancedMesh(q.geo, q.mat, ch.length); im.castShadow = true; place(im, ch, sk, 48, 4); } }
       } else {
         const pg = new THREE.CylinderGeometry(2.4, 3.2, 130, 6), hg = new THREE.SphereGeometry(6.5, 10, 8), pm = this.mat(0x2a2c30);
         for (const l of lv.lamps) { const p = new THREE.Mesh(pg, pm); p.position.set(l.x, 65, l.y); p.castShadow = true; grp.add(p); const h = new THREE.Mesh(hg, hm); h.position.set(l.x, 134, l.y); grp.add(h); this.lampHeads.push({ m: h, l }); }
@@ -304,7 +321,7 @@ mixin(Game, {
     const T = Rendu3D, cm = T.cam, S = VS * DPR * (this.zoom || 1), vh = H / S, fov = 40, tilt = 1.08; /* 62° */
     const dist = vh / (2 * Math.tan(fov * Math.PI / 360)) * 0.92;
     cm.aspect = W / H; cm.fov = fov; cm.updateProjectionMatrix();
-    if (T.w !== W || T.h !== H) { T.w = W; T.h = H; T.R.setPixelRatio(Math.min(DPR, 1.5)); T.R.setSize(W / DPR, H / DPR, false); if (T.comp) { T.comp.setPixelRatio(Math.min(DPR, 1.5)); T.comp.setSize(W / DPR, H / DPR); T.grade.uniforms.uR.value.set(W / DPR, H / DPR); if (T.sharp) T.sharp.uniforms.uR.value.set(W / DPR * Math.min(DPR, 1.5), H / DPR * Math.min(DPR, 1.5)); } }
+    if (T.w !== W || T.h !== H) { T.w = W; T.h = H; const pr = Math.min(DPR, 1.5) * T.QS[T.q]; T.R.setPixelRatio(pr); T.R.setSize(W / DPR, H / DPR, false); if (T.comp) { T.comp.setPixelRatio(pr); T.comp.setSize(W / DPR, H / DPR); T.grade.uniforms.uR.value.set(W / DPR, H / DPR); if (T.sharp) T.sharp.uniforms.uR.value.set(W / DPR * pr, H / DPR * pr); } }
     const tx = this.cam.x + this.shakeX, tz = this.cam.y + this.shakeY;
     cm.position.set(tx, Math.sin(tilt) * dist, tz + Math.cos(tilt) * dist); cm.lookAt(tx, 0, tz); cm.updateMatrixWorld(true);
   },
@@ -335,17 +352,17 @@ mixin(Game, {
         bm.position.set(p.x, 0, p.y); bm.rotation.y = -p.aim; bm.material.uniforms.uK.value = k; bm.material.uniforms.uT.value = t; bm.scale.set(0.55 + 0.45 * k, 1, 1); }
       /* éclair de bouche : visible quand l'arme vient de tirer */
       const fl = T.flash; if (p && !p.dead && p.recoil > 0.35) { fl.visible = true; fl.position.set(p.x + Math.cos(p.aim) * 30, 28, p.y + Math.sin(p.aim) * 30); const s = 0.6 + p.recoil; fl.scale.set(s, s, s); } else fl.visible = false; }
-    // lampadaires : les 6 allumés les plus proches (sans ombres : seule la lampe torche en projette)
+    // lampadaires : les NL allumés les plus proches (sans ombres : seule la lampe torche en projette)
     { const sel = T.lampSel, cx = this.cam.x, cy = this.cam.y; let n = 0;
-      for (let i = 0; i < 6; i++) sel[i].l = null;
-      for (const l of lv.lamps) { if (!l.on) continue; const d = (l.x - cx) * (l.x - cx) + (l.y - cy) * (l.y - cy); if (n < 6) { sel[n].d = d; sel[n].l = l; n++; } else { let w = 0; for (let i = 1; i < 6; i++) if (sel[i].d > sel[w].d) w = i; if (d < sel[w].d) { sel[w].d = d; sel[w].l = l; } } }
-      for (let i = 0; i < 6; i++) { const pl = T.lampsL[i], s = sel[i].l; if (s) { pl.position.set(s.x, 120, s.y); pl.intensity = 2.6 + Math.sin(t * 9 + i * 3.1) * (s.flick ? 0.3 : 0.03); } else pl.intensity = 0; }
+      const NL = T.NL; for (let i = 0; i < NL; i++) sel[i].l = null;
+      for (const l of lv.lamps) { if (!l.on) continue; const d = (l.x - cx) * (l.x - cx) + (l.y - cy) * (l.y - cy); if (n < NL) { sel[n].d = d; sel[n].l = l; n++; } else { let w = 0; for (let i = 1; i < NL; i++) if (sel[i].d > sel[w].d) w = i; if (d < sel[w].d) { sel[w].d = d; sel[w].l = l; } } }
+      for (let i = 0; i < NL; i++) { const pl = T.lampsL[i], s = sel[i].l; if (s) { pl.position.set(s.x, 120, s.y); pl.intensity = 2.6 + Math.sin(t * 9 + i * 3.1) * (s.flick ? 0.3 : 0.03); } else pl.intensity = 0; }
       for (const h of T.lampHeads) h.m.visible = h.l.on || ((h.l.x * 7 | 0) & 3) === 0; }
-    // lumières temporaires du jeu (tirs, explosions) : 4 lumières ponctuelles réutilisées
-    { let n = 0; for (const l of this.lights) { if (n >= 4 || l.dead || l.life <= 0) continue; const pl = T.boomL[n++]; pl.position.set(l.x, 50, l.y); pl.color.setHex(T.rgb(l.c)); pl.intensity = (l.i || 1) * 2.4 * Math.min(1, l.life / l.max * 1.5); pl.distance = Math.max(120, l.r * 1.3); }
-      for (; n < 4; n++) T.boomL[n].intensity = 0; }
+    // lumières temporaires du jeu (tirs, explosions) : 2 lumières ponctuelles réutilisées
+    { let n = 0; for (const l of this.lights) { if (n >= 2 || l.dead || l.life <= 0) continue; const pl = T.boomL[n++]; pl.position.set(l.x, 50, l.y); pl.color.setHex(T.rgb(l.c)); pl.intensity = (l.i || 1) * 2.4 * Math.min(1, l.life / l.max * 1.5); pl.distance = Math.max(120, l.r * 1.3); }
+      for (; n < 2; n++) T.boomL[n].intensity = 0; }
     // heure réelle de l'image (les animations avancent même sans pas de simulation, sauf en pause)
-    const now = performance.now() / 1000, dt = this.state === 'paused' ? 0 : Math.min(0.05, now - T.lastT); T.lastT = now;
+    const now = performance.now() / 1000, dt = this.state === 'paused' ? 0 : Math.min(0.05, now - T.lastT); if (this.state === 'playing') T.perfTick(now - T.lastT); T.lastT = now;
     // zombies proches : acteurs animés (modèle 3D) ; les autres restent des formes simples instanciées
     { const sel = T.sel; let ns = 0;
       if (T.mState === 2 && T.M.zombie) {
@@ -354,7 +371,7 @@ mixin(Game, {
         for (const z of this.zombies) { if (z.dead || z.type === 'boss' || z.type === 'dog') continue; const d = (z.x - cx) * (z.x - cx) + (z.y - cy) * (z.y - cy); if (d > 1300 * 1300) continue;
           if (ns < T.NA) { let k = ns++; while (k > 0 && sel[k - 1].d > d) { sel[k].z = sel[k - 1].z; sel[k].d = sel[k - 1].d; k--; } sel[k].z = z; sel[k].d = d; }
           else if (d < sel[T.NA - 1].d) { let k = T.NA - 1; while (k > 0 && sel[k - 1].d > d) { sel[k].z = sel[k - 1].z; sel[k].d = sel[k - 1].d; k--; } sel[k].z = z; sel[k].d = d; } }
-        T.frame++; for (let i = 0; i < ns; i++) sel[i].z._r3 = T.frame;
+        T.frame++; for (let i = 0; i < ns; i++) { sel[i].z._r3 = T.frame; sel[i].z._rk = i; } /* _rk : rang de proximité */
         for (const a of T.actors) { if (a.k || !a.root.visible) continue; if (a.z && a.z._r3 !== T.frame) { const z = a.z; z._act = null; a.z = null; if (z.dead) { a.eph = 2.2; a.A.mort.reset().play(); a.A.mort.setEffectiveWeight(1); for (const n in a.w) { a.w[n] = 0; a.A[n].setEffectiveWeight(0); } a.w.mort = 1; for (const q of a.mats) q.m.emissive.setRGB(0, 0, 0); } else a.root.visible = false; }
           if (!a.z && a.eph > 0) { a.eph -= dt; if (a.eph <= 0) a.root.visible = false; } }
         for (let i = 0; i < ns; i++) { const z = sel[i].z; if (z._act) continue;
@@ -381,7 +398,9 @@ mixin(Game, {
             let sw = 0; for (const n in w) sw += w[n]; if (sw < 0.001) { w.attente = 1; sw = 1; } const isw = 1 / sw; for (const n in w) A[n].setEffectiveWeight(w[n] * isw);
             A.marche.setEffectiveTimeScale(sp < 6 ? 0.3 : Math.max(0.5, Math.min(1.8, sp / 38))); A.course.setEffectiveTimeScale(Math.max(0.7, Math.min(1.5, sp / 150)));
             const e = hf ? 0.7 : T.ZE; for (const q of a.mats) q.m.emissive.setRGB(e, e, e); }
-          if (dt > 0) a.mx.update(dt); } }
+          /* économie : seuls les 8 plus proches projettent une ombre ; au-delà du 10e, l'animation avance une image sur deux */
+          const rk = z ? z._rk : 99, sh = rk < 8; if (a.sh !== sh) { a.sh = sh; for (const m of a.sms) m.castShadow = sh; }
+          if (dt > 0) { a.acc += dt; if (rk < 10 || (T.frame & 1)) { a.mx.update(a.acc); a.acc = 0; } } } }
       T.nAct = ns; }
     const fM = Monstres3D.update(T, this, dt); /* boss et chiens en modèles animés */
     // zombies sans acteur : formes simples (titubent, bras qui oscillent, élites colorées, flash blanc quand touchés)

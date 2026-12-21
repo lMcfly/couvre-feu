@@ -2,7 +2,7 @@
 // Complète 22b-monde-3d.js. Tout est stateless (fonction du temps et des données du jeu) et pré-alloué : aucune allocation par image.
 // Deux nappes de sprites (Points) : une additive (flammes, braises, lueurs), une normale (fumée, flocons). Textures générées par code.
 const Fx3D = {
-  ok: false, add: null, smk: null, rain: null, rainN: 0, fireL: [], fireSel: [], boomMesh: null, mines: null, puddles: null, grenades: null, rockets: null, sc: null, tmp: null, fogC: null, buf: null,
+  ok: false, add: null, smk: null, rain: null, rainN: 0, fireL: [], NF: 2, /* NF : lumières de feu (chaque lumière coûte sur chaque pixel éclairé) */ fireSel: [], boomMesh: null, mines: null, puddles: null, grenades: null, rockets: null, sc: null, tmp: null, fogC: null, buf: null,
   // fonction de hachage pseudo-aléatoire stable (0..1)
   hh(n) { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); },
   // texture de sprite : halo doux (k = 0) ou nuage granuleux (k = 1)
@@ -32,8 +32,8 @@ const Fx3D = {
     this.sc = sc; this.buf = new Float32Array(4); this.fogC = new THREE.Color();
     const glow = this.tex(0), cloud = this.tex(1);
     this.smk = this.layer(900, false, cloud, 6); this.add = this.layer(1500, true, glow, 7);
-    // lumières de feu : 4 lumières ponctuelles réutilisées
-    for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xff7a28, 0, 260, 2); sc.add(l); this.fireL.push(l); this.fireSel.push({ d: 0, x: 0, y: 0, r: 0, on: false }); }
+    // lumières de feu : 2 lumières ponctuelles réutilisées
+    for (let i = 0; i < this.NF; i++) { const l = new THREE.PointLight(0xff7a28, 0, 260, 2); sc.add(l); this.fireL.push(l); this.fireSel.push({ d: 0, x: 0, y: 0, r: 0, on: false }); }
     // pluie : segments fins pré-alloués
     { const N = 900, g = new THREE.BufferGeometry(), pos = new Float32Array(N * 6); g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
       const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xb4c4dc, transparent: true, opacity: 0.5, depthWrite: false, fog: false })); m.frustumCulled = false; m.renderOrder = 8; sc.add(m); this.rain = { N, pos, g, m }; }
@@ -60,9 +60,9 @@ const Fx3D = {
   update(g, T, t) {
     if (!this.ok) return; const A = this.add, S = this.smk, B = this.buf, o = T.o, col = T.c, hh = this.hh, TAU = 6.2832; A.n = 0; S.n = 0;
     this.add.mat.uniforms.uS.value = this.smk.mat.uniforms.uS.value = T.R.domElement.height / (2 * Math.tan(T.cam.fov * Math.PI / 360));
-    const cx = g.cam.x, cy = g.cam.y, sel = this.fireSel; for (let i = 0; i < 4; i++) sel[i].on = false;
-    // pioche les 4 foyers les plus proches de la caméra pour la lumière
-    const foyer = (x, y, r, k) => { const d = (x - cx) * (x - cx) + (y - cy) * (y - cy); let w = -1, wd = d; for (let i = 0; i < 4; i++) { const s = sel[i]; if (!s.on) { w = i; break; } if (s.d > wd) { wd = s.d; w = i; } } if (w < 0) return; const s = sel[w]; s.on = true; s.d = d; s.x = x; s.y = y; s.r = r; s.k = k; };
+    const cx = g.cam.x, cy = g.cam.y, sel = this.fireSel; for (let i = 0; i < this.NF; i++) sel[i].on = false;
+    // pioche les foyers les plus proches de la caméra pour la lumière
+    const foyer = (x, y, r, k) => { const d = (x - cx) * (x - cx) + (y - cy) * (y - cy); let w = -1, wd = d; for (let i = 0; i < this.NF; i++) { const s = sel[i]; if (!s.on) { w = i; break; } if (s.d > wd) { wd = s.d; w = i; } } if (w < 0) return; const s = sel[w]; s.on = true; s.d = d; s.x = x; s.y = y; s.r = r; s.k = k; };
     // feu au sol : flammes (cœur jaune, bout rouge), braises qui montent
     for (const f of g.fires) { if (f.dead) continue; const k = Math.min(1, f.life / 1.5), s = f.x * 0.37 + f.y * 0.91, n = Math.min(30, 8 + (f.r * 0.45 | 0));
       for (let i = 0; i < n; i++) { const ph = (t * (0.9 + hh(s + i * 7.1) * 0.9) + hh(s + i * 3.3)) % 1, an = hh(s + i * 1.7) * TAU, d = Math.sqrt(hh(s + i * 5.1)) * f.r * (1 - ph * 0.45);
@@ -76,7 +76,7 @@ const Fx3D = {
       for (let i = 0; i < 6; i++) { const ph = (t * 0.32 + i / 6 + hh(s + i)) % 1; this.put(S, mx + ph * 50 + Math.sin(t + i) * 6, my + Math.sin(i * 2) * 8, c.z + 20 + ph * 190, 0.03, 0.03, 0.035, (1 - ph) * k * 0.62 * Math.min(1, ph * 5), 22 + ph * 60); }
       foyer(mx, my, 70, k); }
     // lumières de feu : vacillement
-    for (let i = 0; i < 4; i++) { const l = this.fireL[i], s = sel[i]; if (s.on) { l.position.set(s.x, 30, s.y); l.intensity = (2 + Math.sin(t * 13 + i * 2.1) * 0.45 + Math.sin(t * 31 + i) * 0.25) * s.k; l.distance = Math.max(240, s.r * 4.5); } else l.intensity = 0; }
+    for (let i = 0; i < this.NF; i++) { const l = this.fireL[i], s = sel[i]; if (s.on) { l.position.set(s.x, 30, s.y); l.intensity = (2 + Math.sin(t * 13 + i * 2.1) * 0.45 + Math.sin(t * 31 + i) * 0.25) * s.k; l.distance = Math.max(240, s.r * 4.5); } else l.intensity = 0; }
     // particules du jeu : feu émissif (débris enflammés, explosions), fumée, ondes
     for (const q of g.particles) { if (q.dead) continue; const ty = q.type, k = q.life / q.max;
       if (ty === 'fire') { this.flameCol(1 - k); this.put(A, q.x, q.y, Math.max(2, q.z || 0) + q.size * 0.4, B[0], B[1], B[2], Math.min(1, k * 1.5) * 0.85, q.size * (1.1 + k * 0.8)); }

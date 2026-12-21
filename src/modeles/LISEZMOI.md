@@ -69,6 +69,7 @@ Chargement : `src/vendor/three-gltf.js` (GLTFLoader + SkeletonUtils de three r15
   `blender -b --python pipeline/build-persos.py -- boss-apercu sortie.png` ; `… -- boss-export chirurgien chirurgien-brut.glb`.
 - Puis `resize 512`, `weld`, `simplify --ratio 0.45`, `webp --quality 78`, `quantize`.
 - `zombie.glb` a été refait de la même façon (`… -- zombie-fix zombie.glb zombie-brut.glb`) : ses animations d'avant avaient les bras faux.
+- v94 (fluidité) : `zombie.glb` allégé pour en afficher beaucoup à l'écran : `simplify --ratio 0.3 --error 0.004` (24 000 → 8 400 triangles, 1,86 Mo).
 - Dans le jeu : `src/js/rendu/22e-monstres-3d.js` (`Monstres3D`).
 
 ## chien.glb : chien zombie (« 3d wolf », CC0)
