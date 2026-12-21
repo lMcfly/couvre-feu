@@ -1,5 +1,10 @@
 // ---------- Nouveautés : journal des mises à jour (le plus récent en haut)
 const WN = [
+  { v: 89, d: '21 déc.', t: 'Le feu et la pluie (3D bêta)', s: 'Les effets passent en 3D sur PC.', it: [
+    ['new', 'Effets 3D', 'Flammes et braises, fumée, explosions avec boule de feu et onde au sol, voitures qui brûlent.'],
+    ['new', 'Projectiles', 'Grenades, fusées-leurres, roquettes, crachats et flaques d\'acide, mines et lance-flammes visibles en 3D.'],
+    ['new', 'Météo 3D', 'Pluie, flocons de Noël, brouillard, éclairs d\'orage et lune rouge.']
+  ] },
   { v: 88, d: '18 déc.', t: 'La rue prend vie (3D bêta)', s: 'Voitures, lampadaires, panneaux et réglages graphiques pour la 3D sur PC.', it: [
     ['new', 'Voitures', 'Taxi, SUV, berline et sportive en vrais modèles, à la couleur de chaque voiture ; les épaves sont noircies.'],
     ['new', 'Mobilier urbain', 'Vrais lampadaires, feux tricolores et panneaux le long des trottoirs.'],

@@ -159,6 +159,7 @@ const Rendu3D = {
       // balles (traits lumineux) et particules (sang, étincelles, éclaboussures) : maillages à taille fixe
       { const NB = 160, bm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1.6, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.4, 1.2), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }), NB); bm.count = 0; bm.frustumCulled = false; sc.add(bm); this.bullets = { N: NB, m: bm };
         const NP = 1500, pm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ fog: true }), NP); pm.count = 0; pm.frustumCulled = false; pm.setColorAt(0, new THREE.Color(1, 1, 1)); sc.add(pm); this.parts = { N: NP, m: pm }; }
+      Fx3D.init(sc); /* effets : feu, fumée, explosions, météo (22c-effets-3d.js) */
       this.initPost(); this.loadModels();
       this.v = new THREE.Vector3(); this.o = new THREE.Object3D(); this.o.rotation.order = 'YXZ'; this.c = new THREE.Color(); this.ray = new THREE.Raycaster(); this.plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
       this.ok = true;
@@ -315,6 +316,7 @@ mixin(Game, {
     T.updCars();
     // ambiance : nuit profonde au loin, un peu plus claire près du joueur (halo)
     { const a = (this.mode === 'secret' ? [58, 34, 56] : this.diff.ambient), k = 1 / 255 * 1.4; T.amb.color.setRGB(Math.min(0.2, a[0] * k + 0.04), Math.min(0.2, a[1] * k + 0.05), Math.min(0.3, a[2] * k + 0.1)); T.amb.intensity = this.blackoutT > 0 ? 0.2 : 0.5; }
+    Fx3D.weather(this, T); /* brouillard, éclair, lune rouge */
     // lampe torche : le projecteur ombré suit l'état réel (batterie, clignotement, panne) ; le faisceau est un cône additif
     const ps = this.players(), p = this.player, sp = T.spot, bm = T.beam;
     { let k = 0; if (p && !p.dead && !p.hidden) { k = p.torchK(); if (this.torchFlicker > 0) k *= Math.random() < 0.5 ? 0.15 : 0.8; if (this.blackoutT > 0) k *= 0.3; if (this.wx && this.wx.vis != null) k *= 0.6 + 0.4 * this.wx.vis; }
@@ -416,11 +418,12 @@ mixin(Game, {
     { const B = T.bullets; let n = 0; for (const b of this.bullets) { if (b.dead || n >= B.N) continue; const a = Math.atan2(b.vy, b.vx); o.rotation.set(0, -a, 0); o.scale.set(46, 1, 1); o.position.set(b.x - Math.cos(a) * 20, 26, b.y - Math.sin(a) * 20); o.updateMatrix(); B.m.setMatrixAt(n++, o.matrix); } B.m.count = n; B.m.instanceMatrix.needsUpdate = true; }
     // particules : sang, étincelles, éclaboussures (les autres types restent ignorés en 3D)
     { const P = T.parts; let n = 0; o.rotation.set(0, 0, 0);
-      for (const q of this.particles) { if (q.dead || n >= P.N) continue; const ty = q.type; if (ty !== 'blood' && ty !== 'spark' && ty !== 'splash' && ty !== 'dot') continue;
+      for (const q of this.particles) { if (q.dead || n >= P.N) continue; const ty = q.type; if (ty !== 'blood' && ty !== 'spark' && ty !== 'splash' && ty !== 'dot' && ty !== 'debris' && ty !== 'gib') continue;
         const k = 0.45 + 0.55 * Math.max(0, q.life / q.max), sz = Math.max(1.2, (q.size || 2) * 1.2 * k), fl = (q.z || 0) < 1.5;
         o.scale.set(sz * (fl ? 1.8 : 1), fl ? 0.6 : sz, sz * (fl ? 1.8 : 1)); o.position.set(q.x, Math.max(0.8, q.z || 0), q.y); o.updateMatrix(); P.m.setMatrixAt(n, o.matrix);
-        const def = ty === 'blood' ? 0x8a1410 : ty === 'spark' ? 0xffc860 : ty === 'splash' ? 0x6aa83a : 0xcfc8b8; col.setHex(T.hex(q.color, def)); if (ty === 'blood') col.multiplyScalar(0.75); else if (ty === 'spark') col.multiplyScalar(1.6); P.m.setColorAt(n, col); n++; }
+        const def = ty === 'blood' ? 0x8a1410 : ty === 'spark' ? 0xffc860 : ty === 'splash' ? 0x6aa83a : ty === 'debris' ? 0x2a2724 : ty === 'gib' ? 0x6a1410 : 0xcfc8b8; col.setHex(T.hex(q.color, def)); if (ty === 'blood') col.multiplyScalar(0.75); else if (ty === 'spark') col.multiplyScalar(1.6); P.m.setColorAt(n, col); n++; }
       P.m.count = n; P.m.instanceMatrix.needsUpdate = true; if (P.m.instanceColor) P.m.instanceColor.needsUpdate = true; }
+    Fx3D.update(this, T, t); /* feu, fumée, explosions, projectiles, pluie */
     // image finale : avec post-traitement (bloom, ACES, étalonnage), sinon rendu direct avec tonemapping ACES
     if (T.ao) T.ao.enabled = !!Settings.r3dAO; /* ombres de contact : réglage PC, coupé par défaut (coûteux) */
     if (T.comp && T.post && Settings.r3dPost !== false && !perfLow()) { T.grade.uniforms.uT.value = t; T.R.toneMapping = THREE.NoToneMapping; T.comp.render(); }
