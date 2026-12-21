@@ -20,7 +20,6 @@ mixin(Game, {
     const c = ctx; c.save(); c.translate(p.x, p.y);
     if (p.rollT > 0) { const k = 1 - p.rollT / ROLL_T; c.translate(0, -12); c.rotate(k * TAU * (Math.cos(p.rollDir) >= 0 ? 1 : -1)); c.scale(1, 0.85); c.translate(0, 12); }
     if (p.inv > 0 && Math.floor(this.time * 20) % 2) c.globalAlpha = 0.5;
-    if (p.playDead > 0) { c.globalAlpha = 0.45 + Math.sin(this.time * 6) * 0.1; }
     c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(0, 2, 14, 6, 0, 0, TAU); c.fill();
     const a = p.aim, ca = Math.cos(a), sa = Math.sin(a), sw = Math.sin(p.walkT) * 4;
     c.fillStyle = '#1e2126'; c.fillRect(-7, -9 + sw * 0.3, 5, 10); c.fillRect(2, -9 - sw * 0.3, 5, 10);
@@ -34,33 +33,7 @@ mixin(Game, {
     };
     if (sa < 0) gun();
     const hx = ca * 2;
-    if (p.char === 'zeus') {
-      c.fillStyle = '#e8e2d4'; c.beginPath(); c.ellipse(0, -17, 12, 12.5, 0, 0, TAU); c.fill(); c.fillStyle = '#3d6a3a'; c.fillRect(-8, -22, 16, 14);
-      if (p.carry) { c.fillStyle = '#a3261d'; c.fillRect(-ca * 12 - 5, -22, 10, 13); }
-      c.fillStyle = '#e0b08a'; c.beginPath(); c.arc(hx, -31, 7.5, 0, TAU); c.fill();
-      c.fillStyle = '#f2f0ea'; c.beginPath(); c.arc(hx - ca * 1.5, -36, 7.8, Math.PI, TAU); c.fill(); if (sa > -0.3) { c.beginPath(); c.ellipse(hx + ca * 2, -26, 6.5, 6, 0, 0, Math.PI); c.fill(); }
-      c.strokeStyle = '#5aa04a'; c.lineWidth = 2.2; c.beginPath(); c.arc(hx, -32, 8.5, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
-    } else if (p.char === 'dobby') {
-      c.fillStyle = '#c9b98a'; c.beginPath(); c.ellipse(0, -15, 9.5, 10.5, 0, 0, TAU); c.fill(); c.fillStyle = '#a3261d'; c.fillRect(-7, -6, 5, 5); c.fillStyle = '#2a5aa8'; c.fillRect(2, -6, 5, 5);
-      if (p.carry) { c.fillStyle = '#a3261d'; c.fillRect(-ca * 11 - 5, -20, 10, 12); }
-      c.fillStyle = '#cdb8a0'; c.beginPath(); c.moveTo(hx - 6, -30); c.lineTo(hx - 17, -35); c.lineTo(hx - 5, -26); c.closePath(); c.fill(); c.beginPath(); c.moveTo(hx + 6, -30); c.lineTo(hx + 17, -35); c.lineTo(hx + 5, -26); c.closePath(); c.fill();
-      c.beginPath(); c.arc(hx, -29, 7.5, 0, TAU); c.fill();
-      if (sa > -0.3) { c.fillStyle = '#2e7a50'; c.fillRect(hx + ca * 2 - 4.5, -30, 3, 3); c.fillRect(hx + ca * 2 + 1.5, -30, 3, 3); }
-    } else if (p.char === 'chewie') {
-      c.fillStyle = '#7a4a2a'; c.beginPath(); c.ellipse(0, -18, 14, 14, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = 1.5; c.beginPath(); for (let i = -10; i <= 10; i += 5) { c.moveTo(i, -28); c.lineTo(i + 2, -8); } c.stroke();
-      if (p.carry) { c.fillStyle = '#a3261d'; c.fillRect(-ca * 14 - 5, -24, 10, 13); }
-      c.fillStyle = '#6a3e22'; c.beginPath(); c.arc(hx, -34, 8.5, 0, TAU); c.fill(); if (sa > -0.3) { c.fillStyle = '#a06a40'; c.beginPath(); c.ellipse(hx + ca * 2, -32, 5, 4, 0, 0, TAU); c.fill(); }
-      c.fillStyle = '#e8d9a0'; c.beginPath(); c.ellipse(hx, -40, 10, 3.5, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(hx, -42, 6, 4, 0, Math.PI, TAU); c.fill();
-      c.fillStyle = '#2a2a30'; c.fillRect(hx - 9, -30, 18, 2.5);
-    } else if (p.char === 'dragon') {
-      c.fillStyle = '#4a1e5e'; c.beginPath(); c.moveTo(-14, -6); c.lineTo(14, -6); c.lineTo(10, -28); c.lineTo(-10, -28); c.closePath(); c.fill();
-      c.fillStyle = '#1e1a26'; c.beginPath(); c.ellipse(0, -17, 10, 12, 0, 0, TAU); c.fill();
-      if (p.carry) { c.fillStyle = '#a3261d'; c.fillRect(-ca * 12 - 5, -22, 10, 13); }
-      c.fillStyle = '#2a1a36'; c.beginPath(); c.arc(hx - ca * 2, -32, 8.5, 0, TAU); c.fill();
-      c.fillStyle = '#e6d8dc'; c.beginPath(); c.arc(hx + ca * 1.5, -31, 6.6, 0, TAU); c.fill();
-      c.fillStyle = '#111'; c.beginPath(); c.moveTo(hx - 6, -36); c.lineTo(hx - 9, -46); c.lineTo(hx - 3, -38); c.closePath(); c.fill(); c.beginPath(); c.moveTo(hx + 6, -36); c.lineTo(hx + 9, -46); c.lineTo(hx + 3, -38); c.closePath(); c.fill();
-      if (sa > -0.3) { c.fillStyle = '#f0c040'; c.fillRect(hx + ca * 2 - 4.5, -31, 3, 1.8); c.fillRect(hx + ca * 2 + 1.5, -31, 3, 1.8); }
-    } else if (p.char === 'fiona') {
+    if (p.char === 'fiona') {
       c.fillStyle = '#d6a92a'; c.beginPath(); c.ellipse(0, -17, 11, 12.5, 0, 0, TAU); c.fill();
       c.fillStyle = '#8a6a14'; c.fillRect(-1, -27, 2, 18);
       if (p.carry) { c.fillStyle = '#a3261d'; c.fillRect(-ca * 12 - 5, -22, 10, 13); }

@@ -1,6 +1,6 @@
 // ============================================================ jeu : combat, apparitions et boss
 // carnet : à quoi on attribue un zombie abattu (les balles reviennent à l'arme en main)
-const KILL_ARM = { fire: 'feu', explosion: 'explosifs', melee: 'melee', shock: 'piege', bite: 'shiba', salsa: 'special' };
+const KILL_ARM = { fire: 'feu', explosion: 'explosifs', melee: 'melee', shock: 'piege', bite: 'shiba' };
 mixin(Game, {
   // ---------- apparitions
   inCone(x, y) { const p = this.player; const d = Math.hypot(x - p.x, y - p.y); return d < 620 && Math.abs(angDiff(p.aim, Math.atan2(y - p.y, x - p.x))) < 0.75; },
@@ -253,7 +253,7 @@ mixin(Game, {
   // cinématique d'entrée d'un boss : zoom, bandes noires, tout le reste est figé
   updateCine(dt, inp) {
     const C = this.cine, b = C.b, E = b.entry; C.t += dt;
-    const I = this.input, skip = C.t > 0.5 && (I.touchMode ? (I.lastTap || 0) > C.t0 + 300 : (inp.firePressed || inp.roll || inp.melee || inp.special || inp.grenade || inp.reload || inp.cycle || I.pc.size > 0));
+    const I = this.input, skip = C.t > 0.5 && (I.touchMode ? (I.lastTap || 0) > C.t0 + 300 : (inp.firePressed || inp.roll || inp.melee || inp.grenade || inp.reload || inp.cycle || I.pc.size > 0));
     if (skip && b.state === 'intro') { b.st = Math.min(b.st, 0.01); if (E) E.popped = true; }
     this.hash.clear(); for (const z of this.zombies) if (!z.dead) this.hash.insert(z);
     if (!b.dead) b.update(dt);

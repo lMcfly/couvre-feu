@@ -48,9 +48,8 @@ class Zombie {
       if (this.hp <= 0) { this.die('fire'); return; }
     }
     const pdx = p.x - this.x, pdy = p.y - this.y, pd = Math.hypot(pdx, pdy) || 1;
-    const playerOk = !p.dead && !p.hidden && g.state === 'playing' && !(p.playDead > 0);
-    const fi = p.char === 'fiona';
-    if (playerOk && !this.aggro && (pd < (fi ? 230 : 360) || (pd < (fi ? 380 : 560) && Math.abs(angDiff(p.aim, Math.atan2(-pdy, -pdx))) < 0.6))) this.aggro = true;
+    const playerOk = !p.dead && !p.hidden && g.state === 'playing';
+    if (playerOk && !this.aggro && (pd < 360 || (pd < 560 && Math.abs(angDiff(p.aim, Math.atan2(-pdy, -pdx))) < 0.6))) this.aggro = true;
     let tx, ty, mode = 'wander', spd = this.speed;
     const att = g.attractions.length ? g.nearestAttraction(this.x, this.y) : null;
     if (att && (!playerOk || pd > 200)) { tx = att.x; ty = att.y; mode = 'attract'; }
@@ -263,7 +262,7 @@ class Boss extends Zombie {
     const rage = this.phase >= 3 ? 1.5 : this.phase === 2 ? 1.3 : 1; let vx = 0, vy = 0; this.st -= dt; this.specCd -= dt; if (this.weakT > 0) this.weakT -= dt;
     if (!this.introFx) { this.introFx = true; this.introStart(); }
     this.ambient(dt);
-    const alive = !p.dead && !(p.playDead > 0);
+    const alive = !p.dead;
     switch (this.state) {
       case 'intro': { const E = this.entry, k = E ? 1 - Math.max(0, this.st) / E.T : 1;
         if (!E || E.fx === 'door') vy = 55;
@@ -381,7 +380,6 @@ const GINETTE = {
   roll: 'Une roulade au bon moment, et les dents mordent le vide :',
   melee: 'À court de balles ? Une crosse dans la mâchoire, ça marche aussi :',
   grenade: 'Les groupes, c\'est pour les grenades. Vise le paquet de cibles :',
-  special: 'Mes capteurs détectent un talent caché chez toi. C\'est le moment :',
   free: 'Tu apprends plus vite que John. Ne lui répète pas. Continue à t\'entraîner, ou rentre : Pause puis « Quitter ».'
 };
 const TRAIN_STEPS = [
@@ -392,10 +390,8 @@ const TRAIN_STEPS = [
   { id: 'roll', t: () => `Fais une roulade [${deviceNow() === 'touch' ? 'bouton ROULADE' : KL('roll')}] : tu es intouchable pendant le roulé`, ok: (g, s) => g.player.rollT > 0 },
   { id: 'melee', t: () => `Approche la cible fixe et donne un coup de crosse [${deviceNow() === 'touch' ? 'bouton E' : KL('melee')}]`, ok: (g, s) => g.player.meleeT > 0 },
   { id: 'grenade', t: () => `Lance une grenade sur le groupe de cibles [${deviceNow() === 'touch' ? 'bouton grenade' : KL('grenade')}]`, ok: (g, s) => g.player.grenades < s.gr0 },
-  { id: 'special', t: () => `Déclenche ta capacité spéciale : ${CHARS[g_char()].spLong} [${deviceNow() === 'touch' ? 'bouton ' + CHARS[g_char()].sp : KL('special')}]`, ok: (g, s) => g.player.spCd > 0 },
   { id: 'free', t: () => 'Entraînement terminé ! Tire librement · Pause puis « Quitter » pour revenir au menu', ok: () => false }
 ];
-function g_char() { return game.charKey; }
 class MiniBoss extends Boss {
   constructor(g, x, y, k) {
     super(g, x, y); const C = MINI_BOSSES[k]; this.mini = true; this.mk = k; this.cfg = C; this.bkind = C.kind; this.title = C.title; this.r = C.r; this.speed = C.speed;

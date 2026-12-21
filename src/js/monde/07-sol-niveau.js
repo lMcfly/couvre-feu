@@ -141,7 +141,7 @@ class Level {
       const x = r() < 0.5 ? Z.x0 + 70 + r() * 200 : Z.x1 - 70 - r() * 200, y = r() < 0.5 ? ST + 96 + r() * 40 : SB - 56;
       if (free(x - 14, y - 10, 28, 20, 10)) { this.chests.push({ x, y, open: false, zone: k, value: Math.round(160 + r() * 190) }); break; }
     }
-    // piles, objets fétiches et survivant, dans des recoins sombres
+    // piles et survivant, dans des recoins sombres
     const spot = () => { for (let t = 0; t < 50; t++) { const x = Math.round(Z.x0 + 160 + r() * (Z.x1 - Z.x0 - 320)), y = Math.round(r() < 0.5 ? ST + 92 + r() * 50 : SB - 46 - r() * 50); if (free(x - 14, y - 14, 28, 28, 6)) return [x, y]; } return null; };
     // shibas : cachettes tirées au hasard à chaque nouvelle partie (graine gardée dans la sauvegarde)
     const shibaSpots = [];
@@ -157,7 +157,7 @@ class Level {
       for (let i = 0; i < 3; i++) tag(Z.x0 + 200 + rg() * (Z.x1 - Z.x0 - 400), rg() < 0.6 ? ST + 26 : SB - 18, POOL[Math.floor(rg() * POOL.length)], rg() < 0.5 ? '#b0231c' : '#d8d2c4');
       if (shibaSpots.length) { const [sx, sy] = shibaSpots[Math.floor(rg() * shibaSpots.length)], left = sx - Z.x0 > 260; tag(sx + (left ? -150 : 150), sy + 4, left ? 'UN CHIEN PAR LÀ →' : '← UN CHIEN PAR LÀ', '#f0b25a'); }
       const ch = this.chests.filter(c => c.zone === k); if (ch.length) { const c0 = ch[Math.floor(rg() * ch.length)], left = c0.x - Z.x0 > 260; tag(c0.x + (left ? -140 : 140), c0.y + 6, left ? 'PLANQUE →' : '← PLANQUE', '#7fd18b'); } }
-    for (let i = 0; i < (k < 3 ? 2 : 1); i++) { const s1 = spot(); if (s1) pickup('battery', s1[0], s1[1], 0); const s2 = spot(); if (s2) pickup('fetish', s2[0], s2[1], 0); }
+    for (let i = 0; i < (k < 3 ? 2 : 1); i++) { const s1 = spot(); if (s1) pickup('battery', s1[0], s1[1], 0); }
     if (k < 3) { const s = spot(); if (s) { const sv = new Survivor(g, s[0], s[1], k, k); g.survivors.push(sv); } }
     if (k === 2) for (let t = 0; t < 30; t++) { const x = Z.x0 + 400 + r() * 1700, y = 362 + (r() < 0.5 ? 0 : 470); if (free(x - 14, y - 6, 28, 12, 2)) { this.chests.push({ x, y, open: false, zone: k, value: Math.round(200 + r() * 200) }); break; } }
     // portes et égouts : points d'apparition

@@ -24,7 +24,7 @@ function weeklyBest() { const d = Settings.weekly; return d && d.w === weekKey()
 const weekMode = () => 'semaine-' + weekKey(); // nom du classement en ligne de la semaine
 const modOn = (g, id) => !!g.dailyMod && (g.dailyMod.id === id || (!!g.dailyMod.ids && g.dailyMod.ids.has(id)));
 // ---------- actus KE-DLA-D sur ta dernière partie
-const FEM = { fiona: true, dragon: true };
+const FEM = { fiona: true };
 const ZONE_BG = [g => bgNight(g, 4), bgRadio, g => bgParking(g, false), bgPlaza];
 function personalNews() {
   const r = Settings.lastRun, out = []; if (!r || !CHARS[r.char]) return out;
@@ -49,7 +49,7 @@ function rebuildNews() {
 }
 // ---------- photo souvenir façon une de journal
 function makeSouvenir(g0) {
-  const r = Settings.lastRun || {}, ch = r.char || g0.charKey, N = CHARS[ch].name, W2 = 1200, H2 = 675;
+  const r = Settings.lastRun || {}, ch = CHARS[r.char] ? r.char : g0.charKey, N = CHARS[ch].name, W2 = 1200, H2 = 675;
   const cv = document.createElement('canvas'); cv.width = W2; cv.height = H2; const g = cv.getContext('2d');
   g.fillStyle = '#efe6cf'; g.fillRect(0, 0, W2, H2);
   g.fillStyle = 'rgba(120,90,50,.08)'; const rr = mulberry32(3); for (let i = 0; i < 900; i++) g.fillRect(rr() * W2, rr() * H2, 2, 2);
@@ -68,7 +68,7 @@ function makeSouvenir(g0) {
   g.fillStyle = '#120c09'; g.fillRect(0, H2 - 40, W2, 40); g.fillStyle = '#efe6cf'; g.font = '18px "Special Elite", monospace'; g.textAlign = 'center'; g.fillText('COUVRE-FEU · UN JEU NADRAX PROD · L\'INFO QUI PIQUE… ET QUI MORD', W2 / 2, H2 - 14);
   return cv;
 }
-function openSouvenir() { showShareImage(makeSouvenir(game), `couvre-feu-${CHARS[(Settings.lastRun || {}).char || game.charKey].name.toLowerCase()}.png`, 'Une de KE-DLA-D TV avec ta partie'); }
+function openSouvenir() { showShareImage(makeSouvenir(game), `couvre-feu-${CHARS[(CHARS[(Settings.lastRun || {}).char] ? Settings.lastRun.char : game.charKey)].name.toLowerCase()}.png`, 'Une de KE-DLA-D TV avec ta partie'); }
 function showShareImage(cv, name, alt) {
   const url = cv.toDataURL('image/png');
   $('photo-img').src = url; $('photo-img').alt = alt; $('photo-dl').href = url; $('photo-dl').download = name;
@@ -103,13 +103,9 @@ const NEWS = [
   { h: 'Trompe : « Les zombies ? Des fake news »', t: 'Le président a tenu sa conférence depuis un bunker, porte blindée fermée à double tour.', draw: g => { speedBg(g, '#6a1a14'); ZB(g, 110, 420, 0.95); trompe(g, 300, 420, 1.0, { mood: 'angry' }); sfx(g, 'FAKE !', 380, 80, 48, -0.1); } },
   { h: 'Pénurie de burritos : un Mexicain soupçonné', t: 'Les enquêteurs ont suivi une piste de haricots rouges jusqu\'à un food-truck.', draw: g => { bgTruck(g); pedro(g, 250, 420, 1.0, { mood: 'happy', hand: 'burrito' }); sfx(g, 'MIAM', 400, 90, 46, 0.12); } },
   { h: 'Une Nordiste prise pour un zombie, 14e fois', t: '« J\'ai juste pas dormi », explique-t-elle, un cornet de frites à la main.', draw: g => { bgFriterie(g); ZB(g, 340, 420, 0.95, { flip: true }); fiona(g, 150, 420, 1.0, { mood: 'deadpan', hand: 'frites' }); sfx(g, '?!', 250, 80, 52, 0); } },
-  { h: 'Un ficus survit à la bombe', t: 'Son propriétaire, un barbu aux 147 plantes, se dit « pas surpris du tout ».', draw: g => { bgBalcony(g, true); zeusC(g, 240, 420, 1.0, { mood: 'happy', hand: 'plant' }); sfx(g, 'INCASSABLE', 250, 70, 38, -0.06, '#7fd18b'); } },
   { h: 'Météo : averses de zombies ce soir', t: 'Nuit noire, rafales de gémissements. Sortez couverts, et armés.', draw: g => { bgNight(g, 7); rain(g, mulberry32(7), 0.4); ZB(g, 110, 430, 0.8); ZB(g, 250, 440, 0.9, { flip: true }); ZB(g, 390, 430, 0.8); sfx(g, 'ALERTE', 240, 70, 46, -0.05, '#9fd6e6'); } },
   { h: 'Les shibas refusent de commenter', t: 'Interrogés sur leur rôle dans la fin du monde, ils ont réclamé une croquette.', draw: g => { bgDawn(g); shibaC(g, 130, 330, 1.3); shibaC(g, 250, 340, 1.5, { flip: true }); shibaC(g, 370, 330, 1.3); sfx(g, 'WAF', 250, 90, 54, 0.08); } },
   { h: 'Le Shibanophile porte plainte', t: 'Motif : « mignonnerie excessive en bande organisée ». Les shibas ont souri.', draw: g => { bgLair(g, true); shibanophileC(g, 170, 420, 0.95); shibaC(g, 360, 340, 1.4, { flip: true }); sfx(g, 'GRRR', 200, 80, 44, -0.1, '#ff6a8a'); } },
-  { h: 'Une chaussette retrouvée dans les ruines', t: 'Son nouveau propriétaire se déclare « libre ». Personne ne sait de quoi.', draw: g => { bgHome(g, false); dobbyC(g, 240, 420, 1.15, { mood: 'happy', hand: 'sock' }); sfx(g, 'LIBRE !', 250, 80, 48, -0.08); } },
-  { h: 'Un kebab rouvre en pleine apocalypse', t: 'Le patron, très poilu, ne sert qu\'une sauce : la blanche. « Tranquille. »', draw: g => { bgKebab(g); chewieC(g, 240, 420, 1.0, { mood: 'happy', hand: 'kebab' }); sfx(g, 'SAUCE BLANCHE', 250, 70, 34, -0.05); } },
-  { h: 'Pour Dragon, le feu est « un mode de vie »', t: 'Elle a allumé sa cigarette sur un zombie en flammes. Il n\'a pas apprécié.', draw: g => { bgLair(g, true); glowAt(g, 360, 300, 140, '255,120,40'); dragonC(g, 200, 420, 1.0, { mood: 'determined', hand: 'coffee' }); ZB(g, 380, 430, 0.85, { flip: true }); sfx(g, 'FSHHH', 380, 90, 42, 0.1, '#ff9a3a'); } },
   { h: 'Les CRS-zombies en grève', t: 'Ils réclament une prime de risque et des boucliers « moins lourds à traîner ».', draw: g => { bgPlaza(g); ZB(g, 140, 430, 0.9); ZB(g, 320, 430, 0.9, { flip: true }); sfx(g, 'GRÈVE !', 240, 80, 54, -0.06, '#ff5a3a'); } },
   { h: 'Bouchon monstre au parking Saint-Roch', t: '3 000 zombies et une 2CV bloquent la sortie. Le klaxon n\'a rien arrangé.', draw: g => { bgParking(g, false); ZB(g, 90, 430, 0.75); ZB(g, 200, 440, 0.8); ZB(g, 310, 430, 0.75, { flip: true }); ZB(g, 420, 440, 0.8, { flip: true }); sfx(g, 'POUET', 250, 80, 50, 0.08); } },
   { h: 'La boulangère menace : « Chocolatine ou je mords »', t: 'Mme Lefebvre précise qu\'elle « ne juge pas ». Elle juge un peu.', draw: g => { bgMarket(g); npc(g, 240, 420, 1.0, { coat: '#9a5a7a', mood: 'angry' }); sfx(g, 'PAIN AU CHOCO ?', 250, 70, 34, -0.04, '#ff9a6a'); } },

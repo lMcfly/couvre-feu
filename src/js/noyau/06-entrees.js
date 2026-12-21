@@ -56,7 +56,7 @@ class Input {
   pollP2(game) {
     if (game.net === 'host') return game.netRemoteInput();
     const L = this.padList(), cp = game.coopPads, gp = cp ? L.find(q => q.index === cp.p2) : L.length >= 2 ? L[1] : L[0], a = this.act2 || (this.act2 = {}), p = game.p2;
-    for (const k of ['fire', 'firePressed', 'sprint', 'melee', 'grenade', 'mine', 'decoy', 'reload', 'special', 'roll', 'flash', 'wheelHeld']) a[k] = false;
+    for (const k of ['fire', 'firePressed', 'sprint', 'melee', 'grenade', 'mine', 'decoy', 'reload', 'roll', 'flash', 'wheelHeld']) a[k] = false;
     a.cycle = 0; a.slot = -1; a.wheelDir = null; a.moveX = 0; a.moveY = 0; a.gpAim = true; a.pause = false;
     if (!gp || !p) { a.aimX = p ? p.x + Math.cos(p.aim) * 200 : 0; a.aimY = p ? p.y + Math.sin(p.aim) * 200 : 0; return a; }
     const prev = this.gp2Prev || [], b = i => gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.4), bp = i => b(i) && !prev[i];
@@ -66,7 +66,7 @@ class Input {
     const ang = this.p2Aim == null ? p.aim : this.p2Aim; a.aimX = p.x + Math.cos(ang) * 240; a.aimY = p.y + Math.sin(ang) * 240;
     const PB = Settings.padBinds, pd = k => PB[k].some(i => i >= 0 && b(i)), pp = k => PB[k].some(i => i >= 0 && bp(i));
     a.fire = pd('fire'); a.firePressed = pp('fire'); a.sprint = false; a.melee = pp('melee'); a.grenade = pp('grenade'); a.mine = pp('mine'); a.decoy = pp('decoy');
-    a.reload = pp('reload'); a.special = pp('special'); a.roll = pp('roll'); if (pp('next')) a.cycle = 1; if (pp('prev')) a.cycle = -1; a.pause = pp('pause');
+    a.reload = pp('reload'); a.roll = pp('roll'); if (pp('next')) a.cycle = 1; if (pp('prev')) a.cycle = -1; a.pause = pp('pause');
     this.gp2Prev = gp.buttons.map(x => x.pressed || x.value > 0.4);
     return a;
   }
@@ -77,7 +77,7 @@ class Input {
     if (this.bd('left')) mx -= 1; if (this.bd('right')) mx += 1;
     a.fire = this.bd('fire'); a.firePressed = this.bp('fire');
     a.sprint = false; a.melee = this.bp('melee'); a.grenade = this.bp('grenade'); a.mine = this.bp('mine');
-    a.decoy = this.bp('decoy'); a.reload = this.bp('reload'); a.pause = this.bp('pause') || this.pc.has('Escape'); a.special = this.bp('special'); a.roll = this.bp('roll'); a.flash = this.bp('flash');
+    a.decoy = this.bp('decoy'); a.reload = this.bp('reload'); a.pause = this.bp('pause') || this.pc.has('Escape'); a.roll = this.bp('roll'); a.flash = this.bp('flash');
     a.wheelHeld = this.bd('wheel'); a.wheelDir = null;
     if (a.wheelHeld && game.player) { const wc = game.wheelCenter(), ps = { x: wc.x * HUDK, y: wc.y * HUDK }, dx = this.mx - ps.x, dy = this.my - ps.y; if (Math.hypot(dx, dy) > 28) a.wheelDir = Math.atan2(dy, dx); }
     a.slot = -1; for (let i = 1; i <= 6; i++) if (this.pc.has('Digit' + i) || this.pc.has('Numpad' + i)) a.slot = i - 1;
@@ -97,7 +97,7 @@ class Input {
       if (tp.has('melee')) a.melee = true; if (tp.has('grenade')) a.grenade = true; if (tp.has('mine')) a.mine = true;
       const wt = this.wheelTouch; if (wt && performance.now() - wt.t0 >= 250) { a.wheelHeld = true; const dx = wt.x - wt.ox, dy = wt.y - wt.oy; a.wheelDir = Math.hypot(dx, dy) > 22 ? Math.atan2(dy, dx) : null; }
       if (tp.has('reload')) a.reload = true;
-      if (tp.has('decoy')) a.decoy = true; if (tp.has('roll')) a.roll = true; if (tp.has('flash')) a.flash = true; if (tp.has('weapon')) a.cycle = 1; if (tp.has('pause')) a.pause = true; if (tp.has('special')) a.special = true;
+      if (tp.has('decoy')) a.decoy = true; if (tp.has('roll')) a.roll = true; if (tp.has('flash')) a.flash = true; if (tp.has('weapon')) a.cycle = 1; if (tp.has('pause')) a.pause = true;
     }
     const gp = this.gamepad(); this.pad = null;
     if (gp) {
@@ -113,7 +113,7 @@ class Input {
       const PB = Settings.padBinds, pd = k => PB[k].some(i => i >= 0 && b(i)), pp = k => PB[k].some(i => i >= 0 && bp(i));
       if (pd('fire')) a.fire = true; if (pp('fire')) a.firePressed = true;
       if (pp('melee')) a.melee = true; if (pp('grenade')) a.grenade = true; if (pp('mine')) a.mine = true; if (pp('decoy')) a.decoy = true;
-      if (pp('roll')) a.roll = true; if (pp('flash')) a.flash = true; if (pp('reload')) a.reload = true; if (pp('pause')) a.pause = true; if (pp('special')) a.special = true;
+      if (pp('roll')) a.roll = true; if (pp('flash')) a.flash = true; if (pp('reload')) a.reload = true; if (pp('pause')) a.pause = true;
       if (pp('next')) a.cycle = 1; if (pp('prev')) a.cycle = -1;
       if (pd('wheel')) { a.wheelHeld = true; const sx = Math.hypot(rx, ry) > 0.5 ? rx : lx, sy = Math.hypot(rx, ry) > 0.5 ? ry : ly; a.wheelDir = Math.hypot(sx, sy) > 0.5 ? Math.atan2(sy, sx) : null; }
       a.menuPrev = bp(12); a.menuNext = bp(13);

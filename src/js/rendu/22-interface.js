@@ -49,10 +49,9 @@ mixin(Game, {
       { id: 'pause', x: cw / 2, y: 26, r: 18, label: 'II' },
       { id: 'reload', x: SAFE.l + (cw - SAFE.l - SAFE.r) / 2, y: SAFE.t * 0.5 + ch - SAFE.b - 28 * HUDK, r: Math.round(36 * HUDK), label: '', hide: true },
       B('roll', arc(180), Math.round(r * 1.15), { label: 'ROULADE', cd: p.rollCd > 0 ? p.rollCd / 0.55 : 0 }),
-      B('grenade', arc(-142), r, { label: 'G', n: p.grenades, icon: 'grenade' }),
-      B('special', arc(-104), Math.round(r * 1.1), { label: CHARS[p.char].sp, cd: p.spCd / p.spMax }),
-      B('weapon', arc(-66), r, { label: 'ARME' }),
-      ...(() => { const ni = this.nearInteract(); return [B('melee', arc(-28), r, ni ? { label: ni, glow: true } : { label: 'MÊLÉE', cd: p.meleeCd > 0 ? Math.min(1, p.meleeCd / 0.45) : 0 })]; })(),
+      B('grenade', arc(-135), r, { label: 'G', n: p.grenades, icon: 'grenade' }),
+      B('weapon', arc(-90), r, { label: 'ARME' }),
+      ...(() => { const ni = this.nearInteract(); return [B('melee', arc(-45), r, ni ? { label: ni, glow: true } : { label: 'MÊLÉE', cd: p.meleeCd > 0 ? Math.min(1, p.meleeCd / 0.45) : 0 })]; })(),
       B('mine', side(0), rs, { label: 'MINE', n: p.mines, icon: 'mine' }),
       B('decoy', side(1), rs, { label: 'LEURRE', n: p.decoys, icon: 'decoy' })
     ].concat(hasReward('flash') ? [B('flash', side(2), rs, { label: 'FLASH', cd: p.flashCd > 0 ? p.flashCd / 10 : 0 })] : []);
@@ -121,9 +120,9 @@ mixin(Game, {
     run(X(30), 77, p.exhausted ? '#7a3a1c' : '#c9b26a');
     bar(46, 74, bw, 6, p.stamina / 100, p.exhausted ? '#7a3a1c' : '#c9b26a');
     for (let i = 0; i < 3; i++) { c.fillStyle = i < p.armor ? '#9aa4ae' : 'rgba(255,255,255,.1)'; c.fillRect(X(46 + i * 20, 16), 88, 16, 5); }
-    { const spK = 1 - p.spCd / p.spMax, w2 = bw - 70; bar(116, 88, w2 / 2 - 4, 5, p.battery / 100, p.battery < 20 ? '#e0321f' : '#efe3a2'); bar(116 + w2 / 2 + 4, 88, w2 / 2 - 4, 5, spK, spK >= 1 ? '#e2792f' : '#7a4a2a');
+    { const w2 = bw - 70; bar(116, 88, w2, 5, p.battery / 100, p.battery < 20 ? '#e0321f' : '#efe3a2');
       c.font = `10px ${FT}`; c.fillStyle = p.battery < 20 ? '#e0321f' : '#6a665d'; c.textAlign = al; c.fillText(`LAMPE ${Math.round(p.battery)} %`, X(116), 106);
-      c.fillStyle = spK >= 1 ? '#f0b25a' : '#6a665d'; c.fillText(`${CHARS[p.char].sp}${tag ? '' : ` [${KL('special')}]`}${spK >= 1 ? ' · PRÊT' : ''}`, X(116 + w2 / 2 + 4), 106); }
+}
     c.restore();
     // --- côté : objets à la verticale
     c.save(); c.translate(ox, ch * 0.4); c.scale(S, S);

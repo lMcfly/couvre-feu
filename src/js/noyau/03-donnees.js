@@ -77,22 +77,14 @@ const WEAPONS = [
 ];
 const UPNAMES = { dmg: 'Dégâts', rate: 'Cadence', mag: 'Chargeur' };
 const CHARS = {
-  pedro: { name: 'Pedro', full: 'Pedro Ramírez', fallen: 'PEDRO EST TOMBÉ', sp: 'SALSA', spLong: 'SALSA', fetish: 'Burrito caché', tag: 'Mexicain, fan de burritos, en vacances au pire moment. ¡Ay caramba !', perk: 'Estomac blindé : les soins rendent 50 % de plus, +1 grenade. Capacité : salsa picante.' },
-  fiona: { name: 'Fiona', full: 'Fiona Delattre', fallen: 'FIONA EST TOMBÉE', sp: 'MORTE', spLong: 'LA MORTE', fetish: 'Cornet de frites caché', tag: 'On la prend pour un zombie. Elle est juste du Nord.', perk: 'Tête de déterrée : repérée de moins loin, endurance +30 %. Capacité : faire la morte.' },
-  zeus: { name: 'Zeus', full: 'Zeus · Plante', fallen: 'ZEUS EST K.O.', sp: 'FOUDRE', spLong: 'FOUDRE', fetish: 'Pot de basilic', tag: 'Barbe divine et 147 plantes vertes. Personne ne touche au ficus.', perk: 'Main verte : la santé se régénère hors combat. Capacité : foudre en chaîne.' },
-  dobby: { name: 'Dobby', full: 'Dobby · Lor\'hi', fallen: 'DOBBY EST K.O.', sp: 'POUF', spLong: 'TRANSPLANAGE', fetish: 'Chaussette dépareillée', tag: 'De la famille Lor\'hi. Grandes oreilles, chaussettes dépareillées, parle à la troisième personne.', perk: 'Petit et vif : plus rapide, plus dur à toucher. Capacité : transplanage.' },
-  chewie: { name: 'Chewie', full: 'Chewie · Kiffeur', fallen: 'CHEWIE EST K.O.', sp: 'RUGIR', spLong: 'RUGISSEMENT', fetish: 'Kebab sauce blanche', tag: 'Deux mètres de poils et de bonne humeur. Kiffe tout, sauf qu\'on touche à son kebab.', perk: 'Costaud : +40 santé, coups de mêlée doublés. Capacité : rugissement.' },
-  dragon: { name: 'Dragon', full: 'Dragon · Maléfique', fallen: 'DRAGON EST K.O.', sp: 'SOUFFLE', spLong: 'SOUFFLE', fetish: 'Café noir', tag: 'Alias le Maléfique. Grand méchant depuis la maternelle, cœur tendre en secret.', perk: 'Sang-froid : insensible au feu. Capacité : souffle du dragon.' }
+  pedro: { name: 'Pedro', full: 'Pedro Ramírez', fallen: 'PEDRO EST TOMBÉ', tag: 'Mexicain, fan de burritos, en vacances au pire moment. ¡Ay caramba !' },
+  fiona: { name: 'Fiona', full: 'Fiona Delattre', fallen: 'FIONA EST TOMBÉE', tag: 'On la prend pour un zombie. Elle est juste du Nord.' },
 };
 const CHAR_KEYS = Object.keys(CHARS);
-const WIN_ACH = { pedro: 'burrito', fiona: 'nord', zeus: 'win_zeus', dobby: 'win_dobby', chewie: 'win_chewie', dragon: 'win_dragon' };
+const WIN_ACH = { pedro: 'burrito', fiona: 'nord' };
 const QUIPS = {
-  pedro: { low: ['¡Ay caramba, ça pique !', '¡Madre mía! Il me faut un burrito…'], streak: ['¡Olé!', '¡Ándale, ándale!'], boss: ['¡Qué fea es! On dirait ma belle-mère.'], fuel: ['Gasolina… ¡vámonos!'], fetish: ['¡Un burrito! Dios existe.', 'Encore tiède… ¡milagro!'], special: ['¡SALSA PICANTE!', '¡Que pique, cabrones!'], battery: ['Des piles. ¡Gracias!'] },
-  zeus: { low: ['Par ma barbe, ça fait mal !', 'Même Zeus a ses limites…'], streak: ['Que la foudre soit !', 'Olympien !'], boss: ['Une créature digne des Titans.'], fuel: ['Du carburant. Prométhée serait fier.'], fetish: ['Un basilic en pot ! Je le garde.', 'Une plante ! Ça va tout de suite mieux.'], special: ['FOUDRE !', 'Par Zeus… enfin, par moi !'] },
-  dobby: { low: ['Aïe ! Dobby a mal !', 'Dobby doit être courageux…'], streak: ['Dobby est un héros !', 'Dobby fait le ménage !'], boss: ['Dobby n\'aime pas du tout cette chose.'], fuel: ['Dobby a trouvé l\'essence !'], fetish: ['Une chaussette ! Dobby est comblé !', 'Encore une chaussette !'], special: ['POUF !', 'Dobby transplane !'] },
-  chewie: { low: ['Aïe, ça pique, wesh.', 'Grrr… pas cool.'], streak: ['Trop bien, je kiffe !', 'Grrraaawr !'], boss: ['Elle est énorme… respect.'], fuel: ['L\'essence ? Easy.'], fetish: ['Un kebab ! Sauce blanche en plus !', 'Kebab trouvé, moral au top.'], special: ['GRRRAAAWR !', 'Tout le monde se calme !'] },
-  dragon: { low: ['Hmpf. Une égratignure.', 'Le mal ne saigne pas. Enfin, un peu.'], streak: ['Mwahaha !', 'Tremblez, mortels !'], boss: ['Enfin, un adversaire à ma mesure.'], fuel: ['Du carburant pour mon souffle.'], fetish: ['Un café noir. Comme mon âme.', 'Café corsé. Parfait.'], special: ['SOUFFLE DU DRAGON !', 'Brûlez !'] },
-  fiona: { low: ['Ouille. Ch’est pas l’moment.', 'J’ai d’jà eu pire au carnaval d’Dunkerque.'], streak: ['Allez hop, biloute !', 'Comme à la braderie !'], boss: ['Elle a pire tête que moi. Respect.'], fuel: ['Un jerrican. Comme au garage d’papa.'], fetish: ['Un cornet d’frites. La vie est belle.', 'Avec d’la sauce andalouse, en plus.'], special: ['Bon. Je fais la morte. J’ai l’habitude.'], battery: ['Des piles. Pas d’trop.'] }
+  pedro: { low: ['¡Ay caramba, ça pique !', '¡Madre mía! Il me faut un burrito…'], streak: ['¡Olé!', '¡Ándale, ándale!'], boss: ['¡Qué fea es! On dirait ma belle-mère.'], fuel: ['Gasolina… ¡vámonos!'], battery: ['Des piles. ¡Gracias!'] },
+  fiona: { low: ['Ouille. Ch’est pas l’moment.', 'J’ai d’jà eu pire au carnaval d’Dunkerque.'], streak: ['Allez hop, biloute !', 'Comme à la braderie !'], boss: ['Elle a pire tête que moi. Respect.'], fuel: ['Un jerrican. Comme au garage d’papa.'], battery: ['Des piles. Pas d’trop.'] }
 };
 // le grand titre de l'écran de mort, tiré au hasard (accordé au féminin pour Fiona) ; jamais deux fois de suite le même
 const DEATH_LINES = ['TU ES MORT{e}', 'DÉVORÉ{e}', 'MORDU{e}', 'DÉCHIQUETÉ{e}', 'C\'EST FINI', 'TROP TARD', 'ILS T\'ONT EU', 'REPOSE EN PIÈCES', 'PLAT DU JOUR', 'AU MENU CE SOIR', 'LA HORDE A FAIM', 'MANGÉ{e} TOUT{e} CRU{e}', 'UN DE PLUS', 'TU AS PERDU LA TÊTE', 'BIENVENUE DANS LA HORDE', 'ÇA SENT LE SAPIN', 'CHAIR FRAÎCHE', 'TU NE RENTRERAS PAS', 'TOUT LE MONDE A MANGÉ', 'RIP'];
@@ -100,10 +92,6 @@ const DEATH_LINES = ['TU ES MORT{e}', 'DÉVORÉ{e}', 'MORDU{e}', 'DÉCHIQUETÉ{e
 const DEATH_SAY = {
   pedro: ['Mon burrito… dites à mon burrito que je l\'aimais.', '¡Ay caramba! Même pas eu le temps de finir ma salsa.', 'Enterrez-moi avec du guacamole.', 'Maman avait raison : jamais de vacances dans le Nord.'],
   fiona: ['Bon. Au moins, personne ne verra la différence.', 'J\'avais encore des frites dans la poche.', 'Ch\'est pas juste, j\'étais déjà à moitié morte.', 'Dites à Roubaix que je reviendrai. En grognant.'],
-  zeus: ['Qui va arroser le ficus, maintenant ?', 'Même les dieux ont des jours sans.', 'Mes 147 plantes vont faner de chagrin.', 'L\'Olympe n\'a pas de point de sauvegarde ?'],
-  dobby: ['Dobby est libre… de mourir, apparemment.', 'Dobby n\'a même pas retrouvé sa chaussette gauche.', 'Dobby aurait dû transplaner plus tôt.', 'Dobby a été un bon elfe. Presque.'],
-  chewie: ['Grrr… même pas fini mon kebab.', 'Franchement, j\'ai pas kiffé.', 'Sauce blanche pour tout le monde à mon enterrement.', 'Deux mètres de poils, et ça suffit pas.'],
-  dragon: ['Impossible. Le Maléfique ne meurt pas. Il… fait une pause.', 'Mwaha… ha… aïe.', 'Ce n\'est qu\'un contretemps dans mon plan diabolique.', 'Notez bien : je reviendrai. Plus maléfique encore.']
 };
 const SKINS = ['#7d8a6a', '#8b8f74', '#6f7b63', '#9a9178', '#7a8570', '#848a7a'];
 const CLOTHS = ['#3d4652', '#5a3b33', '#4a4a3c', '#2f3a35', '#5b5448', '#3b2f3f', '#6a5a3a', '#4b3a2c'];
@@ -148,7 +136,7 @@ const RADIO_LIVE = {
 const DROP_FALL = 3;
 // carnet : libellés des causes de mort et des armes qui ne sont pas des armes à feu
 const DEATH_BY = { explosion: 'Une explosion', spitter: 'Un crachat d\'acide', bomber: 'Le Gonflé', dot: 'Le feu ou l\'acide', trap: 'Un piège du décor' };
-const ARM_BY = { feu: 'Le feu', explosifs: 'Les explosifs', melee: 'Corps à corps', piege: 'Les pièges du décor', shiba: 'Le shiba', special: 'Capacité spéciale' };
+const ARM_BY = { feu: 'Le feu', explosifs: 'Les explosifs', melee: 'Corps à corps', piege: 'Les pièges du décor', shiba: 'Le shiba' };
 // nuit de pleine lune : vitesse des zombies et multiplicateur des points et de l'argent
 const MOON_SPEED = 1.22, MOON_GAIN = 2;
 // arme de fortune : plus forte, mais elle s'use à chaque tir et finit par casser

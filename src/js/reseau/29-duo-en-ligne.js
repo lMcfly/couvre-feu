@@ -48,7 +48,7 @@ const Net = {
     if (!m || m.from === this.id) return; this.last = performance.now();
     if (m.to && m.to !== this.id) return;
     if (this.role === 'host') {
-      if (m.k === 'hello') { if (this.peer && this.peer.id !== m.from) { this.sig.send({ k: 'full', to: m.from, from: this.id }); return; } this.peer = { id: m.from, name: String(m.name || 'Ami').slice(0, 16), char: CHARS[m.char] ? m.char : 'zeus' }; this.sig.send({ k: 'welcome', to: m.from, from: this.id, name: Settings.name || 'Survivant', char: game.charKey }); this.startRtc(true); this.status('peer', this.peer); }
+      if (m.k === 'hello') { if (this.peer && this.peer.id !== m.from) { this.sig.send({ k: 'full', to: m.from, from: this.id }); return; } this.peer = { id: m.from, name: String(m.name || 'Ami').slice(0, 16), char: CHARS[m.char] ? m.char : 'pedro' }; this.sig.send({ k: 'welcome', to: m.from, from: this.id, name: Settings.name || 'Survivant', char: game.charKey }); this.startRtc(true); this.status('peer', this.peer); }
       else if (m.k === 'answer' && this.pc) this.pc.setRemoteDescription(m.sdp).catch(() => { });
       else if (m.k === 'ice' && this.pc && m.c) this.pc.addIceCandidate(m.c).catch(() => { });
       else if (m.k === 'g') this.recv(m.d);
@@ -107,9 +107,9 @@ setInterval(() => {
   if (now - (Net.retryT || 0) > 3500) { Net.retryT = now; Net.reconnect(); }
 }, 250);
 // ---------- synchronisation de la partie (hôte → invité, invité → hôte)
-const NET_EDGES = ['firePressed', 'melee', 'grenade', 'mine', 'decoy', 'reload', 'special', 'roll', 'flash', 'cycleUp', 'cycleDown'];
+const NET_EDGES = ['firePressed', 'melee', 'grenade', 'mine', 'decoy', 'reload', 'roll', 'flash', 'cycleUp', 'cycleDown'];
 const NET_BSTATE = ['walk', 'wind', 'charge', 'stun', 'crouch', 'leap', 'scream'];
-const NET_PK = ['x', 'y', 'aim', 'hp', 'maxHp', 'dead', 'rollT', 'rollDir', 'cur', 'vx', 'vy', 'inv', 'walkT', 'muzzleT', 'meleeT', 'recoil', 'playDead', 'hidden', 'battery', 'stamina', 'armor', 'grenades', 'mines', 'decoys', 'money', 'reloadT', 'charging', 'charge', 'spCd', 'spMax', 'flashCd', 'exhausted', 'hpTrail', 'char', 'downX', 'downY', 'revT', 'slowT', 'dazeT', 'carry'];
+const NET_PK = ['x', 'y', 'aim', 'hp', 'maxHp', 'dead', 'rollT', 'rollDir', 'cur', 'vx', 'vy', 'inv', 'walkT', 'muzzleT', 'meleeT', 'recoil', 'hidden', 'battery', 'stamina', 'armor', 'grenades', 'mines', 'decoys', 'money', 'reloadT', 'charging', 'charge', 'flashCd', 'exhausted', 'hpTrail', 'char', 'downX', 'downY', 'revT', 'slowT', 'dazeT', 'carry'];
 const MUTE_AUDIO = new Proxy({}, { get: () => () => { } }); // audio muet pour les effets rejoués chez l'invité
 const NET_ZS = ['type', 'r', 'skin', 'cloth', 'pants', 'costume', 'spawnMax', 'spawnKind', 'seed', 'mini', 'mk', 'bkind', 'ultimate', 'title', 'maxHp', 'target', 'elite'];
 const NET_BOSS = ['state', 'st', 'phase', 'weakT', 'rageT', 'jumpZ', 'echoA', 'ramA', 'bladeA', 'entry', 'dir', 'hp', 'maxHp', 'r'];
@@ -131,7 +131,7 @@ mixin(Game, {
   },
   // ----- hôte
   netAttachP2(gc, x, y) {
-    const p = this.player, c1 = this.charKey; this.charKey = CHARS[gc] ? gc : 'zeus'; const q = new Player(this, x, y); this.charKey = c1; q.isP2 = true; q.inv = 1.5;
+    const p = this.player, c1 = this.charKey; this.charKey = CHARS[gc] ? gc : 'pedro'; const q = new Player(this, x, y); this.charKey = c1; q.isP2 = true; q.inv = 1.5;
     q.money = p.money; q.weapons.forEach((w, i) => { const o = p.weapons[i]; w.owned = own(o); w.ammo = o.ammo; w.reserve = o.reserve; }); this.p2 = q;
   },
   newOnlineStory(gc) {
@@ -141,13 +141,13 @@ mixin(Game, {
   },
   newOnlineSurvival(gc) {
     this.newSurvival(false); this.net = 'host'; this.coop = true; this.netEv = []; this.netH = { t: 0, cnt: {}, prevF: false, pend: {} }; this.netIn = null; this.netWrapAudio();
-    const p = this.player, c1 = this.charKey; this.charKey = CHARS[gc] ? gc : 'zeus'; const q = new Player(this, PLAZA + 50, 820); this.charKey = c1; q.isP2 = true; q.inv = 1.5;
+    const p = this.player, c1 = this.charKey; this.charKey = CHARS[gc] ? gc : 'pedro'; const q = new Player(this, PLAZA + 50, 820); this.charKey = c1; q.isP2 = true; q.inv = 1.5;
     q.money = p.money; q.weapons.forEach((w, i) => { const o = p.weapons[i]; w.owned = own(o); w.ammo = o.ammo; w.reserve = o.reserve; }); this.p2 = q;
   },
   netStartHost(mode) { const pr = Net.peer; if (!pr) return; mode = mode || this.netMode || 'survival'; this.netMode = mode; Net.send({ t: 'start', mode, diff: this.diffKey, hc: this.charKey, gc: pr.char, hn: Settings.name || 'Hôte' }, true); if (mode === 'story') this.newOnlineStory(pr.char); else this.newOnlineSurvival(pr.char); },
   netRemoteInput() {
     const a = this.act2n || (this.act2n = {}), q = this.p2, m = this.netIn || {}, H = this.netH;
-    for (const k of ['fire', 'firePressed', 'sprint', 'melee', 'grenade', 'mine', 'decoy', 'reload', 'special', 'roll', 'flash', 'wheelHeld']) a[k] = false;
+    for (const k of ['fire', 'firePressed', 'sprint', 'melee', 'grenade', 'mine', 'decoy', 'reload', 'roll', 'flash', 'wheelHeld']) a[k] = false;
     a.cycle = 0; a.slot = -1; a.wheelDir = null; a.gpAim = true; a.pause = false;
     a.moveX = clamp(+m.mx || 0, -1, 1); a.moveY = clamp(+m.my || 0, -1, 1); const ang = isFinite(m.a) ? +m.a : q.aim; a.aimX = q.x + Math.cos(ang) * 240; a.aimY = q.y + Math.sin(ang) * 240;
     if (H.pos && !q.dead) { const [px, py] = H.pos; H.pos = null; if (dist2(px, py, q.x, q.y) < 320 * 320) { q.x = px; q.y = py; this.collideWorld(q); } }
@@ -208,7 +208,7 @@ mixin(Game, {
     else if (d.t === 'end') { this.netRecap = d.rc && typeof d.rc === 'object' ? d.rc : null; this.score = d.sc; this.kills = d.ki; if (this.surv) this.surv.wave = d.wv; this.runTime = d.rt; this.lastVictory = !!d.vi; netWait(null); this.state = 'playing'; this.netGuestEnd = true; this.showEnd(!!d.vi); }
   },
   netApply(S) {
-    const me = this.player, h = this.p2, set = (p, row, skipPos) => NET_PK.forEach((k, i) => { if (skipPos && (k === 'x' || k === 'y' || k === 'aim' || k === 'walkT')) return; if (row[i] !== undefined && row[i] !== null && !NET_RO.has(k)) p[k] = row[i]; });
+    const me = this.player, h = this.p2, set = (p, row, skipPos) => NET_PK.forEach((k, i) => { if (skipPos && (k === 'x' || k === 'y' || k === 'aim' || k === 'walkT')) return; if (row[i] !== undefined && row[i] !== null && !NET_RO.has(k)) p[k] = k === 'char' && !CHARS[row[i]] ? 'pedro' : row[i]; });
     const now = performance.now();
     set(h, S.P[0], true); h._fx = h.x; h._fy = h.y; h._tx = S.P[0][0]; h._ty = S.P[0][1]; h._ta = S.P[0][2]; h._t0 = now; if (h._snap !== true || Math.hypot(h._tx - h.x, h._ty - h.y) > 300) { h.x = h._fx = h._tx; h.y = h._fy = h._ty; h._snap = true; } h.walkT = S.P[0][12];
     const hp0 = me.hp; set(me, S.P[1], true); if (me.hp < hp0 - 0.5) this.hurtFlash = Math.min(1, (this.hurtFlash || 0) + 0.6);
@@ -310,7 +310,7 @@ mixin(Game, {
       if (inp.roll && !(N.rollT > 0) && (N.rollCd || 0) <= 0 && me.stamina >= 18) { N.rollT = ROLL_T; N.rollCd = 0.55; N.rollDir = Math.hypot(inp.moveX || 0, inp.moveY || 0) > 0.1 ? Math.atan2(inp.moveY, inp.moveX) : me.aim; }
       N.rollCd = (N.rollCd || 0) - dt; let vx, vy;
       if (N.rollT > 0) { N.rollT -= dt; const rs = 560 * (0.45 + 0.75 * Math.max(0, N.rollT) / ROLL_T); vx = Math.cos(N.rollDir) * rs; vy = Math.sin(N.rollDir) * rs; }
-      else { const sp = (me.char === 'dobby' ? 222 : 195) * (me.slowT > 0 ? 0.5 : 1) * (me.dazeT > 0 ? 0.12 : 1); vx = (inp.moveX || 0) * sp; vy = (inp.moveY || 0) * sp; }
+      else { const sp = 195 * (me.slowT > 0 ? 0.5 : 1) * (me.dazeT > 0 ? 0.12 : 1); vx = (inp.moveX || 0) * sp; vy = (inp.moveY || 0) * sp; }
       const kd = Math.exp(-7 * dt); N.kx = (N.kx || 0) * kd; N.ky = (N.ky || 0) * kd;
       me.x += (vx + N.kx) * dt; me.y += (vy + N.ky) * dt; this.collideWorld(me); me.walkT += dt * Math.hypot(inp.moveX || 0, inp.moveY || 0) * 11;
     }

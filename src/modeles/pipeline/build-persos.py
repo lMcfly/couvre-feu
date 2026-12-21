@@ -1,8 +1,8 @@
-# Persos joueurs réalistes (Pedro, Fiona, Zeus, Dobby, Chewie, Dragon) avec Blender 4.5 + MPFB 2 (MakeHuman, sorties CC0).
-# Les accessoires (sombrero, poncho, barbes, oreilles, cornes) sont modélisés ici ; les animations du perso de base
+# Persos joueurs réalistes (Pedro et Fiona) avec Blender 4.5 + MPFB 2 (MakeHuman, sorties CC0).
+# Les accessoires (sombrero, poncho, moustache, ciré, pistolet) sont modélisés ici ; les animations du perso de base
 # (perso.glb, Quaternius, CC0) sont transférées sur le squelette « game_engine » de MPFB (mêmes noms d'os).
 # Utilisation :
-#   blender -b --python build-persos.py -- apercu <sortie.png>        (les 6 persos côte à côte, rendu Cycles)
+#   blender -b --python build-persos.py -- apercu <sortie.png>        (les persos côte à côte, rendu Cycles)
 #   blender -b --python build-persos.py -- export <perso> <sortie.glb> (un perso, avec ses animations)
 import bpy, bmesh, importlib, math, sys
 import numpy as np
@@ -26,19 +26,7 @@ PERSOS = {
                   habits=[('male_casualsuit03', None), ('shoes01', None)], acc=['sombrero', 'moustache', 'poncho']),
     'fiona': dict(mac=dict(gender=0, age=0.42, muscle=0.4, weight=0.42, height=0.5, race=(0, 1, 0)),
                   peau='young_caucasian_female', yeux='ice', cheveux='bob01', tc=(0.55, 0.22, 0.1), sourcils='eyebrow006',
-                  habits=[('male_casualsuit05', (1.0, 0.8, 0.05), 0.5), ('shoes06', None)], acc=[]),
-    'zeus': dict(mac=dict(gender=1, age=0.9, muscle=0.45, weight=0.6, height=0.55, race=(0, 1, 0)),
-                 peau='old_caucasian_male', yeux='blue', cheveux='short04', tc=(0.92, 0.92, 0.9), sourcils='eyebrow001',
-                 habits=[('male_worksuit01', None), ('shoes01', None)], acc=['barbe_blanche']),
-    'dobby': dict(mac=dict(gender=1, age=0.4, muscle=0.3, weight=0.25, height=0.0, race=(0, 1, 0)),
-                  peau='young_caucasian_male', yeux='green', cheveux='short01', tc=(0.3, 0.25, 0.18), sourcils='eyebrow003',
-                  habits=[('male_elegantsuit01', (0.75, 0.62, 0.42)), ('shoes05', None)], acc=['oreilles']),
-    'chewie': dict(mac=dict(gender=1, age=0.5, muscle=0.85, weight=0.8, height=1.0, race=(0, 0.8, 0.2)),
-                   peau='middleage_caucasian_male', yeux='brown', cheveux='long01', tc=(0.18, 0.1, 0.05), sourcils='eyebrow011',
-                   habits=[('male_casualsuit05', (0.08, 0.075, 0.07)), ('shoes03', None)], acc=['barbe_brune']),
-    'dragon': dict(mac=dict(gender=0, age=0.45, muscle=0.5, weight=0.45, height=0.62, race=(0, 1, 0)),
-                   peau='young_caucasian_female2', yeux='grey', cheveux='long01', tc=(0.04, 0.03, 0.05), sourcils='eyebrow005',
-                   habits=[('female_elegantsuit01', (0.16, 0.06, 0.18)), ('shoes03', None)], acc=['cornes']),
+                  habits=[('male_casualsuit05', (1.0, 0.74, 0.03), 0.5), ('shoes06', None)], acc=['cire']),
 }
 
 
@@ -181,10 +169,67 @@ def accroche(ob, rig, os_):
 
 
 # ---------- accessoires ----------
-def accessoires(nom, body, rig, cfg):
-    mn, mx = tete(body); cx = (mn.x + mx.x) / 2; cy = (mn.y + mx.y) / 2; haut = mx.z; lx = (mx.x - mn.x) / 2
+def peau(ob, srcs, rig, k=6):
+    # pondérations copiées des sommets les plus proches des habits (déjà pondérés par MPFB), puis déformation par le squelette
+    from mathutils.kdtree import KDTree
+    bones = {b.name for b in rig.data.bones}; pts, W = [], []
+    for so in srcs:
+        co = coords(so); gi = {g.index: g.name for g in so.vertex_groups if g.name in bones}
+        for v in so.data.vertices:
+            pts.append(co[v.index]); W.append({gi[e.group]: e.weight for e in v.groups if e.group in gi and e.weight > 0})
+    kd = KDTree(len(pts))
+    for i, q in enumerate(pts): kd.insert(Vector(q), i)
+    kd.balance()
+    bpy.context.view_layer.update(); ob.data.transform(ob.matrix_world); ob.matrix_world = Matrix()
+    vg = {}
+    for v in ob.data.vertices:
+        acc = {}
+        for _, i, d in kd.find_n(v.co, k):
+            w = 1 / (d + 1e-3)
+            for n, x in W[i].items(): acc[n] = acc.get(n, 0) + w * x
+        top = sorted(acc.items(), key=lambda t: -t[1])[:4]; tot = sum(x for _, x in top) or 1
+        for n, x in top:
+            if n not in vg: vg[n] = ob.vertex_groups.new(name=n)
+            vg[n].add([v.index], x / tot, 'REPLACE')
+    ob.parent = rig; md = ob.modifiers.new('Armature', 'ARMATURE'); md.object = rig
+
+
+def boite(bm, c, t, axes):
+    # pavé de taille t (le long des axes donnés) centré en c
+    o = Vector(c); X, Y, Z = axes; vs = []
+    for dx in (-0.5, 0.5):
+        for dy in (-0.5, 0.5):
+            for dz in (-0.5, 0.5): vs.append(bm.verts.new(o + X * dx * t[0] + Y * dy * t[1] + Z * dz * t[2]))
+    for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)): bm.faces.new([vs[i] for i in f])
+
+
+def pistolet(rig):
+    # pistolet modélisé dans la pose « pistol » (canon vers l'avant, crosse vers le bas), puis accroché à la main droite
+    a = bpy.data.actions.get('pistol')
+    if not a: return
+    rig.animation_data.action = a; bpy.context.scene.frame_set(int(sum(a.frame_range) / 2)); bpy.context.view_layer.update()
+    pb = rig.pose.bones['hand_r']; M = rig.matrix_world @ pb.matrix
+    h = M.translation; d = (M.to_3x3() @ Vector((0, 1, 0))).normalized()
+    fw = Vector((d.x, d.y, 0)).normalized() if Vector((d.x, d.y)).length > 0.2 else Vector((0, -1, 0))
+    up = Vector((0, 0, 1)); sd = fw.cross(up).normalized(); up = sd.cross(fw).normalized()
+    paume = h + d * 0.045
+    me = bpy.data.meshes.new('pistolet'); bm = bmesh.new()
+    boite(bm, paume + up * 0.05 + fw * 0.045, (0.026, 0.19, 0.034), (sd, fw, up))  # culasse
+    boite(bm, paume + up * 0.03 + fw * 0.03, (0.024, 0.15, 0.02), (sd, fw, up))  # carcasse
+    g = (up - fw * 0.25).normalized(); boite(bm, paume - fw * 0.005 - up * 0.005, (0.024, 0.032, 0.085), (sd, g.cross(sd).normalized() * -1, g))  # crosse
+    boite(bm, paume + up * 0.012 + fw * 0.03, (0.006, 0.035, 0.004), (sd, fw, up))  # pontet
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new('pistolet', me); bpy.context.scene.collection.objects.link(ob); me.materials.append(mat('arme', (0.035, 0.037, 0.04), 0.35, 0.6))
+    accroche(ob, rig, 'hand_r')
+    rig.animation_data.action = None
+    for q in rig.pose.bones: q.matrix_basis = Matrix()
+
+
+def accessoires(nom, body, rig, cfg, habits):
+    mn, mx = tete(body); cx = (mn.x + mx.x) / 2; cy = (mn.y + mx.y) / 2; haut = mx.z
     yl, yr = joint(body, 'joint-l-eye'), joint(body, 'joint-r-eye'); yeux = (yl + yr) / 2 if yl and yr else Vector((cx, mn.y, haut - 0.12))
-    bouche = Vector((cx, mn.y + 0.012, yeux.z - 0.075))
+    bouche = Vector((cx, mn.y + 0.012, yeux.z - 0.075)); cou = joint(body, 'joint-neck') or Vector((cx, cy, haut - 0.27))
+    H = float(coords(body)[:, 2].max()); bassin = joint(body, 'joint-pelvis') or Vector((0, cy, 0.53 * H))
     for a in cfg['acc']:
         if a == 'sombrero':
             m = mat('paille', (0.78, 0.62, 0.32), 0.85)
@@ -192,34 +237,25 @@ def accessoires(nom, body, rig, cfg):
             ob.location = (cx, cy + 0.005, haut - 0.07); accroche(ob, rig, 'head')
             ob2 = tour('sombrero_ruban', [(0.112, 0.045), (0.108, 0.085)], 40, mat('ruban', (0.6, 0.1, 0.08), 0.6)); ob2.location = (cx, cy + 0.005, haut - 0.07); accroche(ob2, rig, 'head')
         elif a == 'moustache':
-            m = mat('moustache', (0.05, 0.035, 0.03), 0.9)
-            for s in (-1, 1):
-                ob = ellipsoide('moustache', (bouche.x + s * 0.022, bouche.y + 0.012, bouche.z + 0.012), (0.03, 0.012, 0.009), m); accroche(ob, rig, 'head')
+            # moustache « bigote » : deux mèches courbes qui retombent aux coins de la bouche
+            m = mat('moustache', (0.03, 0.022, 0.018), 0.9)
+            for s_ in (-1, 1):
+                ob = corne('moustache', (bouche.x + s_ * 0.004, bouche.y + 0.004, bouche.z + 0.014), (s_ * 1, 0.25, -0.45), 0.05, 0.0075, m, courbe=0.35, seg=8, n=7)
+                accroche(ob, rig, 'head')
         elif a == 'poncho':
-            cou = joint(body, 'joint-neck') or Vector((cx, cy, haut - 0.27))
-            im = rayures(); m = mat('poncho', (1, 1, 1), 0.95, img=im)
-            ob = tour('poncho', [(0.075, 0.02), (0.12, 0.0), (0.2, -0.06), (0.27, -0.17), (0.31, -0.3), (0.315, -0.33)], 36, m)
-            ob.scale = (1.0, 0.72, 1.0); ob.location = (cou.x, cou.y + 0.01, cou.z + 0.02); accroche(ob, rig, 'spine_03')
-        elif a in ('barbe_blanche', 'barbe_brune'):
-            col = (0.85, 0.85, 0.82) if a == 'barbe_blanche' else (0.05, 0.03, 0.018)
-            m = mat('barbe', col, 0.95)
-            big = 1.12 if a == 'barbe_brune' else 1.0
-            ob = ellipsoide('barbe', (bouche.x, bouche.y + 0.05, bouche.z - 0.045 * big - (0.01 if big > 1 else 0)), (0.062 * big, 0.05 * big, 0.075 * big), m)
-            accroche(ob, rig, 'head')
-            for s in (-1, 1):
-                o2 = ellipsoide('moustache', (bouche.x + s * 0.024, bouche.y + 0.012, bouche.z + 0.012), (0.03, 0.013, 0.01), m); accroche(o2, rig, 'head')
-        elif a == 'oreilles':
-            # grandes oreilles pointues (design original), couleur de peau
-            m = mat('oreille', (0.86, 0.66, 0.55), 0.6)
-            for s in (-1, 1):
-                ob = corne('oreille', (cx + s * (lx - 0.012), cy + 0.012, yeux.z - 0.01), (s * 1, 0.3, 0.55), 0.15, 0.04, m, courbe=0.12)
-                base = Vector((cx + s * (lx - 0.012), cy + 0.012, yeux.z - 0.01)); ob.data.transform(Matrix.Translation(base) @ Matrix.Diagonal((1, 0.4, 1, 1)) @ Matrix.Translation(-base))
-                accroche(ob, rig, 'head')
-        elif a == 'cornes':
-            m = mat('corne', (0.05, 0.04, 0.045), 0.35, 0.1)
-            for s in (-1, 1):
-                ob = corne('corne', (cx + s * 0.045, cy - 0.04, haut - 0.03), (s * 0.35, -0.15, 1), 0.11, 0.022, m, courbe=0.9)
-                accroche(ob, rig, 'head')
+            # poncho souple : pente sur les épaules jusqu'aux coudes, devant et dos jusqu'aux hanches ; suit bras et buste
+            im = rayures(); m = mat('poncho', (1, 1, 1), 0.95, img=im); m.use_backface_culling = False
+            ob = tour('poncho', [(0.07, 0.03), (0.1, 0.01), (0.17, -0.04), (0.25, -0.12), (0.32, -0.22), (0.37, -0.33), (0.39, -0.39)], 40, m)
+            ob.scale = (1.0, 0.62, 1.0); ob.location = (cou.x, cou.y + 0.01, cou.z + 0.0)
+            peau(ob, habits, rig)
+        elif a == 'cire':
+            # ciré jaune : le bas long jusqu'aux genoux (suit les jambes) et la capuche rabattue dans le dos
+            m = mat('cire', (1.0, 0.66, 0.02), 0.32); m.use_backface_culling = False
+            z0 = 0.535 * H; z1 = 0.3 * H
+            ob = tour('cire_bas', [(0.17, z0 + 0.03), (0.19, z0 - 0.04), (0.215, (z0 + z1) / 2), (0.245, z1)], 36, m)
+            ob.scale = (1.0, 0.8, 1.0); ob.location = (bassin.x, bassin.y + 0.005, 0)
+            peau(ob, habits, rig)
+            ob2 = ellipsoide('capuche', (cou.x, cou.y + 0.085, cou.z - 0.015), (0.105, 0.045, 0.075), m); accroche(ob2, rig, 'spine_03')
 
 
 # ---------- un perso ----------
@@ -241,8 +277,10 @@ def creer(nom, cfg, dx=0.0):
     add(cfg['cheveux'], 'hair', 'Hair', cfg['tc'])
     add(cfg['sourcils'], 'eyebrows', 'Eyebrows', cfg['tc'])
     HS.add_mhclo_asset(asset('low-poly/low-poly.mhclo', 'eyes'), body, asset_type='Eyes', subdiv_levels=0, material_type='MAKESKIN')
-    for h in cfg['habits']: add(h[0], 'clothes', 'Clothes', h[1], h[2] if len(h) > 2 else None)
-    accessoires(nom, body, rig, cfg)
+    hb = []
+    for h in cfg['habits']:
+        before = set(bpy.data.objects); add(h[0], 'clothes', 'Clothes', h[1], h[2] if len(h) > 2 else None); hb += [o for o in set(bpy.data.objects) - before if o.type == 'MESH']
+    accessoires(nom, body, rig, cfg, hb)
     rig.location.x += dx
     return body, rig
 
@@ -352,7 +390,7 @@ elif args[0] == 'pose':
     # contrôle du transfert : un perso dans une image de chaque animation
     n = args[1]; body, rig = creer(n, PERSOS[n]); src, objs = importer_source()
     for o in objs: o.hide_render = True
-    acts = transfert(src, rig)
+    acts = transfert(src, rig); pistolet(rig)
     want = args[3].split(',')
     vise = bpy.data.objects.new('vise', None); bpy.context.scene.collection.objects.link(vise); vise.location = (0.6, 0, 1)
     eclairage(vise, (0.6, -5.5, 1.6), (math.radians(85), 0, 0), (700, 600))
@@ -363,7 +401,7 @@ elif args[0] == 'pose':
         bpy.context.scene.render.filepath = args[2] + '_' + a.name + '.png'; bpy.ops.render.render(write_still=True)
 elif args[0] == 'export':
     n = args[1]; body, rig = creer(n, PERSOS[n]); src, objs = importer_source()
-    transfert(src, rig)
+    transfert(src, rig); pistolet(rig)
     for o in objs: bpy.data.objects.remove(o, do_unlink=True)
     for a in list(bpy.data.actions):
         if a.name.startswith('src_'): bpy.data.actions.remove(a)

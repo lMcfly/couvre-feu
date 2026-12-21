@@ -20,27 +20,10 @@ class Player {
     this.grenades = 3; this.mines = 1; this.decoys = 2; this.money = 0; this.throwCd = 0; this.walkT = 0; this.recoil = 0;
     this.dead = false; this.hidden = false; this.muzzleT = 0; this.sprinting = false; this.noiseT = 0; this.dotSnd = 0;
     this.char = g.charKey || 'pedro'; this.lowQuip = false;
-    if (this.char === 'pedro') this.grenades = 4;
-    if (this.char === 'chewie') { this.maxHp = this.hp = this.hpTrail = 140; this.r = 15; }
-    if (this.char === 'dobby') this.r = 12;
     this.lastHurt = -99;
-    this.battery = 100; this.lowBattery = false; this.spCd = 0; this.playDead = 0;
+    this.battery = 100; this.lowBattery = false;
   }
-  get healMul() { return this.char === 'pedro' ? 1.5 : 1; }
-  get spMax() { return { pedro: 25, fiona: 30, zeus: 28, dobby: 12, chewie: 22, dragon: 25 }[this.char] || 25; }
   torchK() { const b = this.battery; return b >= 25 ? 1 : 0.3 + 0.7 * b / 25; }
-  useSpecial() {
-    const g = this.g;
-    if (this.spCd > 0) { g.audio.empty(); g.toast(`Capacité en recharge : ${Math.ceil(this.spCd)} s`, '#8b867b'); return; }
-    this.spCd = this.spMax; g.run.special++; if (g.run.special >= 10) g.unlock('special'); g.quip('special');
-    if (this.char === 'pedro') g.salsa(this.x, this.y);
-    else if (this.char === 'zeus') { if (!g.zeusLightning(this)) this.spCd = 1; }
-    else if (this.char === 'dobby') g.dobbyBlink(this);
-    else if (this.char === 'chewie') g.chewieRoar(this);
-    else if (this.char === 'dragon') g.dragonBreath(this);
-    else { this.playDead = 5; for (const z of g.zombies) z.aggro = false; g.audio.death(); g.toast('Fiona fait la morte : les zombies l\'ignorent 5 s. Tirer la trahit.', '#c9f27a'); }
-  }
-  breakCover() { if (this.playDead > 0) { this.playDead = 0; this.g.toast('Fiona se relève !', '#c9f27a'); } }
   get weapon() { return this.weapons[this.cur]; }
   switchTo(i) {
     if (i < 0 || i >= this.weapons.length || !this.weapons[i].owned || i === this.cur) return;
@@ -52,12 +35,11 @@ class Player {
   update(dt, inp) {
     const g = this.g;
     let mx = inp.moveX, my = inp.moveY; const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
-    let speed = (this.char === 'dobby' ? 222 : 195) * (1 + 0.1 * mutN('speed'));
+    let speed = 195 * (1 + 0.1 * mutN('speed'));
     if (this.slowT > 0) { this.slowT -= dt; speed *= 0.5; } if (this.dazeT > 0) { this.dazeT -= dt; speed *= 0.12; }
     if (mutN('regen') && g.state === 'playing' && this.hp < this.maxHp) this.hp = Math.min(this.maxHp, this.hp + 1.5 * mutN('regen') * dt);
-    if (this.char === 'zeus' && g.time - this.lastHurt > 4 && this.hp < this.maxHp && g.state === 'playing') this.hp = Math.min(this.maxHp, this.hp + 3 * dt);
     if (inp.sprint && ml > 0.1 && !this.exhausted && this.stamina > 0) {
-      speed *= 1.65; this.stamina -= (this.char === 'fiona' ? 27 : 38) * dt; this.staminaDelay = 0.9; this.sprinting = true;
+      speed *= 1.65; this.stamina -= 38 * dt; this.staminaDelay = 0.9; this.sprinting = true;
       if (this.stamina <= 0) { this.stamina = 0; this.exhausted = true; }
     } else {
       this.sprinting = false;
@@ -66,7 +48,7 @@ class Player {
     }
     if (this.carry) speed *= 0.85;
     this.rollCd = (this.rollCd || 0) - dt;
-    if (inp.roll && this.rollCd <= 0 && !(this.rollT > 0) && this.stamina >= 18 && !this.carry && this.playDead <= 0) {
+    if (inp.roll && this.rollCd <= 0 && !(this.rollT > 0) && this.stamina >= 18 && !this.carry) {
       this.rollDir = ml > 0.1 ? Math.atan2(my, mx) : this.aim; this.rollT = ROLL_T; this.rollCd = 0.55; this.stamina -= 18; this.staminaDelay = 0.6; this.charging = false; this.charge = 0;
       g.audio.melee(); for (let i = 0; i < 6; i++) g.spawnP({ x: this.x, y: this.y, vx: rand(-60, 60), vy: rand(-60, 60), life: 0.5, type: 'smoke', size: 5, grow: 10 });
     }
@@ -82,13 +64,11 @@ class Player {
     this.aim = Math.atan2(inp.aimY - this.y, inp.aimX - this.x);
     this.cd -= dt; this.inv -= dt; this.meleeCd -= dt; this.throwCd -= dt; this.meleeT -= dt; this.muzzleT -= dt; this.noiseT -= dt;
     this.recoil = Math.max(0, this.recoil - dt * 8);
-    this.spCd = Math.max(0, this.spCd - dt); if (this.playDead > 0) this.playDead -= dt;
     if (g.state === 'playing') {
       this.battery = Math.max(0, this.battery - g.diff.battery * (modOn(g, 'lamp') ? 2.5 : 1) * Math.pow(0.5, mutN('lamp')) * dt);
       if (this.battery < 20 && !this.lowBattery) { this.lowBattery = true; g.toast('Lampe faible : trouve des piles', '#f0b25a'); }
       if (this.battery > 40) this.lowBattery = false;
     }
-    if (inp.special) this.useSpecial();
     this.hpTrail = this.hpTrail > this.hp ? Math.max(this.hp, this.hpTrail - 40 * dt) : this.hp;
     if (inp.slot >= 0) this.switchTo(inp.slot);
     if (inp.cycle) this.cycle(inp.cycle);
@@ -128,7 +108,7 @@ class Player {
     const g = this.g; if (this.isP2 && g.net === 'host' && this.weapon.def.type === 'bullet' && !charged) { g._noNetFx = true; try { this.fire0(charged); } finally { g._noNetFx = false; } return; } this.fire0(charged);
   }
   fire0(charged) {
-    const g = this.g, w = this.weapon, d = w.def; this.cd = w.rate(); w.ammo--; this.breakCover(); const worn = w.scrap && --w.scrap.n <= 0;
+    const g = this.g, w = this.weapon, d = w.def; this.cd = w.rate(); w.ammo--; const worn = w.scrap && --w.scrap.n <= 0;
     const m = this.muzzle(); this.recoil = 1; this.muzzleT = 0.05;
     if (this.noiseT <= 0 && d.type !== 'flame') { g.makeNoise(this.x, this.y, 650); this.noiseT = 0.25; }
     const shot = { hit: false }; if (d.type !== 'flame') countShot(g);
@@ -167,12 +147,12 @@ class Player {
     if (!this.isP2 && g.mode !== 'training') carnet().broken++;
   }
   melee() {
-    if (this.meleeCd > 0) return; const g = this.g; this.breakCover();
+    if (this.meleeCd > 0) return; const g = this.g;
     this.meleeCd = 0.55; this.meleeT = 0.2; this.stamina = Math.max(0, this.stamina - 12); this.staminaDelay = 0.6; g.audio.melee();
     for (const z of g.hash.query(this.x, this.y, 110, [])) {
       if (z.dead || z.spawnT > 0) continue; const dx = z.x - this.x, dy = z.y - this.y, d = Math.hypot(dx, dy) || 1;
       if (d > 78 + z.r) continue;
-      if (Math.abs(angDiff(this.aim, Math.atan2(dy, dx))) < 1.25 || d < z.r + this.r + 10) { const big = this.char === 'chewie'; z.knock(dx / d * (big ? 800 : 620), dy / d * (big ? 800 : 620)); z.stun = Math.max(z.stun, big ? 0.8 : 0.45); z.damage(big ? 36 : 18, dx / d, dy / d, 'melee'); z.aggro = true; }
+      if (Math.abs(angDiff(this.aim, Math.atan2(dy, dx))) < 1.25 || d < z.r + this.r + 10) { z.knock(dx / d * 620, dy / d * 620); z.stun = Math.max(z.stun, 0.45); z.damage(18, dx / d, dy / d, 'melee'); z.aggro = true; }
     }
     for (let i = 0; i < 8; i++) { const a = this.aim + (i / 7 - 0.5) * 2.2; g.spawnP({ x: this.x + Math.cos(a) * 40, y: this.y + Math.sin(a) * 40, z: 10, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 0.18, type: 'spark', size: 2, emissive: true }); }
   }

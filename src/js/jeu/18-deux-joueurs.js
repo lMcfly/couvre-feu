@@ -10,7 +10,7 @@ mixin(Game, {
   targetFor(z) { const p = this.player, q = this.p2; if (!q || q.dead) return p; if (p.dead) return q; return dist2(p.x, p.y, z.x, z.y) <= dist2(q.x, q.y, z.x, z.y) ? p : q; },
   nearestPlayer(x, y) { const p = this.player, q = this.p2; if (!q || q.dead) return p; if (p.dead) return q; return dist2(p.x, p.y, x, y) <= dist2(q.x, q.y, x, y) ? p : q; },
   makeP2(x, y) {
-    const c1 = this.charKey, c2 = CHARS[Settings.char2] && Settings.char2 !== c1 ? Settings.char2 : CHAR_KEYS[(CHAR_KEYS.indexOf(c1) + 1) % CHAR_KEYS.length];
+    const c1 = this.charKey, c2 = CHARS[Settings.char2] ? Settings.char2 : (c1 === 'pedro' ? 'fiona' : 'pedro');
     this.charKey = c2; const q = new Player(this, x, y); this.charKey = c1; q.isP2 = true; q.inv = 1.5; return q;
   },
   pName(d) { return this.net ? (d === this.player ? (Settings.name || 'J1') : (Net.peer ? Net.peer.name : 'J2')) : d === this.player ? 'J1' : 'J2'; },

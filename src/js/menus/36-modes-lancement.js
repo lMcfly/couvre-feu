@@ -76,15 +76,15 @@ function openJoin() {
   $('launch-modal').hidden = true; $('join-modal').hidden = false; padCursor.hide(); renderJoin(); requestAnimationFrame(joinLoop);
 }
 function closeJoin() { join.open = false; $('join-modal').hidden = true; }
-function nextChar(ch, d, other) { let i = CHAR_KEYS.indexOf(ch); for (let n = 0; n < CHAR_KEYS.length; n++) { i = (i + d + CHAR_KEYS.length) % CHAR_KEYS.length; if (CHAR_KEYS[i] !== other) return CHAR_KEYS[i]; } return ch; }
+function nextChar(ch, d) { const i = Math.max(0, CHAR_KEYS.indexOf(ch)); return CHAR_KEYS[(i + d + CHAR_KEYS.length) % CHAR_KEYS.length]; } // choix libre : les deux joueurs peuvent prendre le même
 function joinSlot(dev) {
   const free = join.slots.findIndex(s => !s); if (free < 0) return;
   if (dev !== 'kb' && free === 0 && false) return;
-  const other = join.slots[1 - free], c0 = free === 0 ? game.charKey : (CHARS[Settings.char2] ? Settings.char2 : game.charKey);
-  join.slots[free] = { dev, ch: other && other.ch === c0 ? nextChar(c0, 1, other.ch) : c0 }; game.audio.ui(); renderJoin();
+  const c0 = free === 0 ? game.charKey : (CHARS[Settings.char2] ? Settings.char2 : game.charKey);
+  join.slots[free] = { dev, ch: c0 }; game.audio.ui(); renderJoin();
 }
 function joinLeave(i) { join.slots[i] = null; game.audio.ui(); renderJoin(); }
-function joinChar(i, d) { const s = join.slots[i]; if (!s) return; const o = join.slots[1 - i]; s.ch = nextChar(s.ch, d, o && o.ch); game.audio.ui(); renderJoin(); }
+function joinChar(i, d) { const s = join.slots[i]; if (!s) return; s.ch = nextChar(s.ch, d); game.audio.ui(); renderJoin(); }
 function joinReady() { const [a, b] = join.slots; return !!(a && b && b.dev !== 'kb'); }
 function joinGo() {
   if (!joinReady()) return; const [a, b] = join.slots; closeJoin();

@@ -143,95 +143,6 @@ function bgLair(g, glow) {
   for (const x of [60, 120, 220]) { S(g, '#e8e2d0', () => RR(g, x - 6, 230, 12, 40, 2), 3); glowAt(g, x, 222, 60, '255,190,90'); S(g, '#ffb14a', () => E(g, x, 222, 5, 9), 2); }
   S(g, '#4a1e5e', () => RR(g, 20, 270, 260, 30, 3)); g.fillStyle = '#0f0a14'; g.fillRect(0, 300, 480, 60);
 }
-// ---------- histoires des nouveaux personnages (prologue commun, puis chacun la sienne)
-const NEW_STORY = {
-  zeus: {
-    intro: [
-      { draw: g => { bgBalcony(g, false); zeusC(g, 330, 360, 0.95, { mood: 'happy', hand: 'plant' }); }, cap: '20 h 02. Zeus, prof de SVT à la retraite, chouchoute ses 147 plantes vertes.', bubbles: [{ t: 'Bonne nuit, Ficus. Bonne nuit, Basilic. Bonne nuit, Géranium.', x: 4, y: 42, tail: 'br', w: 42 }] },
-      { draw: g => { bgBalcony(g, true); zombieC(g, 180, 360, 0.95, {}); zeusC(g, 390, 360, 0.95, { mood: 'shock', flip: true }); sfx(g, 'CRAC !', 230, 80, 48, -0.1); }, cap: '20 h 03. Un zombie enjambe le balcon. Le géranium n\'a rien vu venir.', capPos: 'b', bubbles: [{ t: 'PAS LE GÉRANIUM !', x: 56, y: 6, tail: 'br', w: 34 }] },
-      { draw: g => { speedBg(g, '#1d3566'); zeusC(g, 250, 560, 1.5, { mood: 'angry', hand: 'gun' }); sfx(g, 'KRAKOOM !', 250, 340, 46, -0.05, '#bfe6ff'); }, cap: 'On ne touche pas aux plantes de Zeus.', capPos: 'tr', bubbles: [{ t: 'Par ma barbe… vous allez prendre la foudre.', x: 3, y: 6, tail: 'br', w: 36 }] }
-    ],
-    surv: 'Pas un pas de plus, le barbu !', reply: 'Je viens en paix. Et pour du terreau, si vous en avez.',
-    market: '450 ? Par Jupiter, c\'est du vol !', radio: 'Une radio. Les dieux m\'envoient un signe.',
-    heli: 'Un char volant ! Enfin, un hélico. C\'est presque pareil.', findCap: 'Sur le quai, une plante oubliée dans son pot. Zeus l\'adopte aussitôt.', find: 'Je t\'appellerai Hermès.',
-    fuel: 'Je vais rallumer la lumière. Les plantes ont besoin de soleil.', light: 'De la lumière ! Hermès est ravi.', boss: 'Toi, l\'Abomination… tu vas rencontrer la foudre.',
-    pilot: 'Le pot de fleurs reste sur vos genoux, hein.', pilotReply: 'Hermès voyage en première classe.',
-    end: 'Zeus a survécu, et Hermès le ficus aussi. Ensemble, ils ont ouvert une jardinerie : « L\'Olympe vert ».',
-    goCap: 'Zeus a rejoint la horde. Le ficus, lui, va très bien.', goSay: 'Grrr… arroser… grrr…'
-  },
-  dobby: {
-    intro: [
-      { draw: g => { bgHome(g, false); dobbyC(g, 200, 360, 1.0, { mood: 'happy', hand: 'sock' }); }, cap: '20 h 02. Dobby, de la famille Lor\'hi, plie le linge de tout l\'immeuble. Gratuitement. Toujours.', bubbles: [{ t: 'Dobby a retrouvé une chaussette orpheline ! Dobby est si heureux !', x: 46, y: 50, tail: 'bl', w: 42 }] },
-      { draw: g => { bgHome(g, true); dobbyC(g, 160, 360, 1.0, { mood: 'shock' }); sfx(g, 'TOC TOC TOC', 380, 220, 30, 0.08); }, cap: '20 h 03. Les voisins ont changé. Ils sont verts, et ils mordent.', capPos: 'b', bubbles: [{ t: 'Dobby ne pense pas que ce soient des clients satisfaits…', x: 40, y: 4, tail: 'bl', w: 40 }] },
-      { draw: g => { speedBg(g, '#2e7a50'); dobbyC(g, 250, 570, 1.6, { mood: 'angry', hand: 'gun' }); sfx(g, 'POUF !', 400, 336, 46, -0.1); }, cap: 'Petit, rapide, et très, très motivé.', capPos: 'tr', bubbles: [{ t: 'Dobby va défendre la rue ! Poliment, mais fermement.', x: 3, y: 6, tail: 'br', w: 36 }] }
-    ],
-    surv: 'Qu\'est-ce que c\'est que ce lutin ?!', reply: 'Dobby demande pardon ! Dobby cherche juste des pansements !',
-    market: 'Dobby n\'a que des chaussettes. Dobby peut payer en chaussettes ?', radio: 'Dobby va allumer la radio ! Dobby est très doué avec les boutons !',
-    heli: 'Un hélicoptère ! Dobby n\'est jamais monté dans un hélicoptère !', findCap: 'Sur le quai, une valise abandonnée. Pleine de chaussettes.', find: 'C\'est le plus beau jour de la vie de Dobby.',
-    fuel: 'Dobby va trouver l\'essence ! Dobby est très bon pour trouver des choses.', light: 'C\'est si beau… Dobby veut pleurer.', boss: 'Dobby n\'a pas peur ! Bon, un peu. Mais Dobby y va !',
-    pilot: 'Tu as un truc bizarre sur les oreilles, non ?', pilotReply: 'Ce sont les oreilles de Dobby. Elles adorent le vent !',
-    end: 'Dobby a survécu. Les rescapés de l\'immeuble lui ont offert une paire de chaussettes assorties. Dobby a pleuré trois jours.',
-    goCap: 'Dobby a rejoint la horde. Même zombie, Dobby range encore les chaussettes des autres.', goSay: 'Grrr… Dobby… plie…'
-  },
-  chewie: {
-    intro: [
-      { draw: g => { bgKebab(g); chewieC(g, 350, 360, 0.95, { mood: 'happy', hand: 'kebab' }); }, cap: '20 h 02. Chewie, deux mètres de poils et de bonne humeur, savoure sa soirée.', bubbles: [{ t: 'Kebab, sauce blanche, la base. Franchement, je kiffe.', x: 4, y: 46, tail: 'br', w: 40 }] },
-      { draw: g => { bgNight(g, 49); zombieC(g, 140, 360, 0.95, { bite: true }); chewieC(g, 380, 360, 0.92, { mood: 'shock', flip: true }); sfx(g, 'CHOMP !', 200, 86, 46, -0.12); }, cap: '20 h 03. Un zombie croque dans le kebab. Grave erreur.', capPos: 'b', bubbles: [{ t: 'Wesh… c\'était MON kebab, ça.', x: 54, y: 6, tail: 'br', w: 36 }] },
-      { draw: g => { speedBg(g, '#5a3a1a'); chewieC(g, 250, 590, 1.45, { mood: 'angry', hand: 'gun' }); sfx(g, 'GRRRAAAWR !', 250, 342, 40, -0.05); }, cap: 'Le kiff est terminé.', capPos: 'tr', bubbles: [{ t: 'Là, par contre… on touche pas au kebab.', x: 3, y: 6, tail: 'br', w: 36 }] }
-    ],
-    surv: 'Recule, le yéti !', reply: 'Tranquille, frère. Je suis un gentil, moi.',
-    market: '450 balles ? T\'as pas un prix d\'ami ? J\'aime bien ta capuche.', radio: 'Une radio ? Grave. On met du son et on appelle les secours.',
-    heli: 'Un hélico ? Trop bien, je kiffe.', findCap: 'Sur le quai, un distributeur de bonbons, encore plein.', find: 'Gratuit ? Franchement, je kiffe l\'apocalypse.',
-    fuel: 'Groupe électrogène, essence… easy, je gère.', light: 'Ah, la lumière. Je kiffe.', boss: 'Elle a l\'air vénère. Moi aussi, maintenant.',
-    pilot: 'Il reste un kebab sous le siège, si ça te dit.', pilotReply: 'Frère… je te kiffe.',
-    end: 'Chewie a survécu et a ouvert un kebab au bord de la mer. Tout le monde y kiffe.',
-    goCap: 'Chewie a rejoint la horde. Franchement, ça change pas grand-chose : déjà poilu, déjà grognon.', goSay: 'Grrraaawr… kiffe…'
-  },
-  dragon: {
-    intro: [
-      { draw: g => { bgLair(g, false); dragonC(g, 200, 360, 0.95, { mood: 'determined', hand: 'coffee' }); }, cap: '20 h 02. Dragon, alias le Maléfique, joue les grands méchants depuis la maternelle.', bubbles: [{ t: 'Mwahaha… Ce soir, je conquiers le monde. Après mon café.', x: 48, y: 52, tail: 'bl', w: 40 }] },
-      { draw: g => { bgLair(g, true); dragonC(g, 170, 360, 0.95, { mood: 'shock' }); sfx(g, 'BOOM…', 360, 214, 34, 0.06, '#ff8a3a'); }, cap: '20 h 03. Quelqu\'un a conquis le monde avant. Et c\'est raté.', capPos: 'b', bubbles: [{ t: 'Hé ! C\'était MON plan de destruction !', x: 4, y: 6, tail: 'br', w: 36 }] },
-      { draw: g => { speedBg(g, '#3a1050'); dragonC(g, 250, 560, 1.5, { mood: 'angry', hand: 'gun' }); sfx(g, 'MWAHAHA !', 250, 342, 44, -0.05, '#d9a0ff'); }, cap: 'Le mal a ses principes.', capPos: 'tr', bubbles: [{ t: 'Personne ne détruit le monde à ma place.', x: 3, y: 6, tail: 'br', w: 36 }] }
-    ],
-    surv: 'Ne bouge plus, toi et ta cape !', reply: 'Baisse ton arme, mortel. Je suis du bon côté… pour ce soir.',
-    market: 'Enfin un commerçant à ma hauteur. Je prends tout.', radio: 'Parfait. Une antenne, ça fait très repaire de méchant.',
-    heli: 'Un hélicoptère. Je l\'aurais préféré noir, mais soit.', findCap: 'Sur le quai, une vieille affiche : « Le Maléfique, spectacle de magie ».', find: 'J\'étais déjà célèbre. Mwahaha.',
-    fuel: 'Plonger la ville dans le noir, c\'était MON idée. Je la rallume, par principe.', light: 'Trop de lumière. Mais je tolère.', boss: 'Il ne peut y avoir qu\'un seul monstre dans cette ville. Et c\'est moi.',
-    pilot: 'C\'est vous, le Maléfique du spectacle de magie ?', pilotReply: 'En personne. Un autographe ?',
-    end: 'Dragon a survécu et a enfin conquis quelque chose : le cœur des réfugiés. Mwahaha… snif.',
-    goCap: 'Dragon a rejoint la horde et la commande déjà. Évidemment.', goSay: 'Mwahaha… grrr… à genoux, zombies !'
-  }
-};
-function newPanels(key, ch) {
-  const T = NEW_STORY[ch], H = (g, x, y, s, o) => hero(ch, g, x, y, s, o), prop = PROP[ch];
-  switch (key) {
-    case 'intro': return T.intro;
-    case 'act2': return [
-      { draw: g => { bgPharmacy(g); npc(g, 390, 360, 0.95, { flip: true, coat: '#556b2f', prop: 'shotgun', mood: 'angry' }); H(g, 140, 360, 0.95, { mood: 'shock', hand: 'up' }); }, cap: 'La pharmacie barricadée. Un survivant garde le comptoir.', bubbles: [{ t: T.surv, x: 54, y: 20, tail: 'br', w: 36 }, { t: T.reply, x: 3, y: 64, tail: 'tr', w: 42 }] },
-      { draw: g => { bgMarket(g); npc(g, 350, 360, 1.0, { flip: true, coat: '#2a2430', head: 'hood' }); H(g, 110, 500, 1.3, { mood: 'annoyed' }); }, cap: 'Au fond, le marché noir. Ici, tout se paie en dollars.', capPos: 'b', bubbles: [{ t: '450 le fusil à pompe, l\'ami.', x: 46, y: 4, tail: 'br', w: 36 }, { t: T.market, x: 3, y: 6, tail: 'bl', w: 40 }] },
-      { draw: g => { bgRadio(g); H(g, 140, 360, 0.95, { mood: 'determined' }); sfx(g, 'KRRZZT', 350, 170, 34, 0.08, '#9fe0ff'); }, cap: 'La radio grésille : un émetteur, sur le boulevard des Tanneurs, peut appeler les secours.', bubbles: [{ t: T.radio, x: 36, y: 56, tail: 'tl', w: 46 }] }
-    ];
-    case 'act3': return [
-      { draw: g => { bgMetro(g); H(g, 250, 360, 1.0, { mood: 'happy' }); sfx(g, 'KRRZ…', 420, 200, 26, 0.1, '#9fe0ff'); }, cap: 'Le signal est passé. Un hélicoptère se posera place de la Mairie, à l\'aube.', bubbles: [{ t: '… hélico … place de la Mairie … à l\'aube …', x: 60, y: 30, tail: 'none', w: 36, cls: 'radio' }, { t: T.heli, x: 3, y: 62, tail: 'tr', w: 40 }] },
-      { draw: g => { bgMetro(g); H(g, 300, 360, 1.0, { mood: 'happy', hand: prop }); }, cap: T.findCap, bubbles: [{ t: T.find, x: 3, y: 60, tail: 'tr', w: 40 }] },
-      { draw: g => { bgParking(g, false); jerrycan(g, 370, 200); H(g, 170, 530, 1.4, { mood: 'determined' }); }, cap: 'La Mairie est plongée dans le noir. Il faut rallumer le groupe électrogène du parking Saint-Roch.', bubbles: [{ t: T.fuel, x: 52, y: 40, tail: 'bl', w: 42 }] }
-    ];
-    case 'act4': return [
-      { draw: g => { bgParking(g, true); H(g, 250, 360, 1.0, { mood: 'happy' }); }, cap: 'Les lampadaires du parking se rallument. Au bout de l\'avenue : la place de la Mairie.', bubbles: [{ t: T.light, x: 58, y: 44, tail: 'bl', w: 36 }] },
-      { draw: g => { bgPlaza(g); sfx(g, 'BOUM… BOUM…', 240, 344, 34, 0.03, '#ff6a3a'); }, cap: 'Derrière la grande porte, quelque chose de gros attend. Les survivants l\'appellent l\'Abomination.' },
-      { draw: g => { speedBg(g, '#5a0f0c'); H(g, 250, 560, 1.5, { mood: 'angry', hand: 'gun' }); }, cap: 'Dernier secteur. L\'hélicoptère n\'attendra pas.', capPos: 'b', bubbles: [{ t: T.boss, x: 3, y: 5, tail: 'br', w: 40 }] }
-    ];
-    case 'epilogue': return [
-      { draw: g => { bgDawn(g); helicopter(g, 290, 130, 1.05); sfx(g, 'TCHOP TCHOP TCHOP', 250, 330, 32, -0.04, '#fff3c0'); }, cap: 'L\'aube. L\'hélicoptère décolle enfin du toit de l\'hôpital.' },
-      { draw: g => { bgHeli(g); npc(g, 370, 380, 1.0, { flip: true, coat: '#3b4a3a', head: 'pilot' }); H(g, 130, 400, 1.0, { mood: 'happy', hand: prop }); }, cap: 'Dans l\'hélicoptère, le pilote jette un œil en arrière.', bubbles: [{ t: T.pilot, x: 54, y: 16, tail: 'br', w: 38 }, { t: T.pilotReply, x: 3, y: 64, tail: 'tr', w: 40 }] },
-      { draw: g => { bgDawn(g, 51); H(g, 240, 560, 1.5, { mood: 'happy', hand: prop }); }, cap: T.end, capPos: 'b' }
-    ];
-    case 'gameover': return [
-      { draw: g => { bgNight(g, 53, ['#1a1030', '#3a1a2a']); zombieC(g, 90, 360, 0.85, {}); zombieC(g, 420, 360, 0.85, { flip: true }); H(g, 250, 360, 1.0, { zombie: true, mood: 'zombie', hand: prop }); }, cap: T.goCap, capPos: 'b', bubbles: [{ t: T.goSay, x: 4, y: 8, tail: 'br', w: 34 }] }
-    ];
-  }
-  return [];
-}
 function shibaC(g, x, y, s, o = {}) {
   g.save(); g.translate(x, y); g.scale(o.flip ? -s : s, s);
   S(g, '#d9873a', () => { g.moveTo(-40, -20); g.quadraticCurveTo(-56, -64, -30, -70); g.quadraticCurveTo(-20, -52, -24, -30); g.closePath(); });
@@ -266,7 +177,7 @@ function bgParadise(g) {
   g.fillStyle = '#9fd07a'; g.fillRect(0, 290, 480, 70); g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 290); g.lineTo(480, 290); g.stroke();
   const r = mulberry32(61); g.fillStyle = '#ff8fb8'; for (let i = 0; i < 40; i++) g.fillRect(r() * 480, r() * 300, 4, 3);
 }
-const PARADISE_LINES = { pedro: '¡Qué lindos! Mi corazón… ¡ay caramba!', fiona: 'Ch\'est mignon tout plein. J\'vais pleurer, mais pas devant eux.', zeus: 'Même l\'Olympe n\'est pas aussi beau.', dobby: 'Dobby a plein de nouveaux amis !', chewie: 'Franchement… je kiffe trop.', dragon: 'Bon. D\'accord. Ils sont mignons. Ne le répétez pas.' };
+const PARADISE_LINES = { pedro: '¡Qué lindos! Mi corazón… ¡ay caramba!', fiona: 'Ch\'est mignon tout plein. J\'vais pleurer, mais pas devant eux.' };
 ACTS.paradise = { label: 'Fin secrète', title: 'Le Paradis des Shibas', panels: ch => [
   { draw: g => { bgParadise(g); hero(ch, g, 240, 380, 0.85, { mood: 'happy' }); shibaC(g, 70, 330, 0.9, {}); shibaC(g, 400, 335, 0.85, { flip: true }); shibaC(g, 140, 300, 0.6, {}); shibaC(g, 340, 300, 0.6, { flip: true }); }, cap: `Les ${SHIBAS_TOTAL} shibas sauvés gambadent enfin en paix.`, capPos: 'b', bubbles: [{ t: PARADISE_LINES[ch], x: 3, y: 4, tail: 'br', w: 42 }] },
   { draw: g => { bgParadise(g); shibanophileC(g, 240, 380, 0.8, { sad: true }); shibaC(g, 360, 330, 0.9, { flip: true }); sfx(g, 'LÈCHE LÈCHE', 380, 120, 26, 0.1, '#ff8fb8'); }, cap: 'Vaincu, le Shibanophile avoue tout : il n\'a jamais eu le droit d\'avoir un chien.', capPos: 'b', bubbles: [{ t: 'Snif… il est tout doux, en fait…', x: 4, y: 6, tail: 'br', w: 36 }] },
@@ -276,24 +187,19 @@ ACTS.paradise = { label: 'Fin secrète', title: 'Le Paradis des Shibas', panels:
 const ACT5_LINES = {
   pedro: ['¿Un hospital? J\'espère qu\'ils ont des burritos à la cafétéria.', '¡Vamos! Un docteur zombie, il ne manquait plus que ça.'],
   fiona: ['Un hôpital ? Ils vont encore vouloir m\'mettre en quarantaine.', 'Allez. Les urgences, j\'connais : j\'suis du Nord.'],
-  zeus: ['Un hôpital. Pourvu qu\'il y ait des plantes dans le hall.', 'Même les dieux détestent les salles d\'attente.'],
-  dobby: ['Dobby n\'aime pas les hôpitaux : toutes les chaussettes y sont blanches.', 'Dobby va être très courageux. Encore une fois.'],
-  chewie: ['L\'hosto ? Grave, j\'avais une carie à faire voir.', 'On y va. Même les couloirs qui sentent l\'éther, je kiffe.'],
-  dragon: ['Un hôpital. Enfin un endroit aussi sinistre que mon antre.', 'Un Chirurgien ? Il va découvrir le vrai Maléfique.']
 };
 ACTS.act5 = { label: 'Acte V', title: 'L\'hôpital Saint-Lazare', panels: ch => { const L = ACT5_LINES[ch] || ACT5_LINES.pedro; return [
   { draw: g => { bgHeli(g); npc(g, 370, 380, 1.0, { flip: true, coat: '#3b4a3a', head: 'pilot' }); hero(ch, g, 130, 400, 1.0, { mood: 'shock' }); }, cap: 'L\'hélicoptère quitte la Mairie. La radio crache un nouvel ordre.', bubbles: [{ t: 'On se pose sur le toit de l\'hôpital Saint-Lazare. Une infirmière y est bloquée.', x: 50, y: 14, tail: 'br', w: 44 }, { t: L[0], x: 3, y: 64, tail: 'tr', w: 42 }] },
   { draw: g => { bgHospital(g); sfx(g, 'KRRZZT', 400, 170, 26, 0.1, '#9fe0ff'); }, cap: 'Sur le toit, personne. Des néons qui grésillent et une odeur d\'éther.', capPos: 'b', bubbles: [{ t: '… ici Inès… urgences… il y a quelqu\'un ?', x: 4, y: 6, tail: 'none', w: 38, cls: 'radio' }] },
   { draw: g => { speedBg(g, '#0f4a44'); hero(ch, g, 250, 560, 1.5, { mood: 'angry', hand: 'gun' }); }, cap: 'Mission 5. Descendre jusqu\'à la morgue. Quelqu\'un y opère encore.', capPos: 'b', bubbles: [{ t: L[1], x: 3, y: 5, tail: 'br', w: 40 }] }
 ]; } };
-for (const key of ['intro', 'act2', 'act3', 'act4', 'epilogue', 'gameover']) { const orig = ACTS[key].panels; ACTS[key].panels = ch => NEW_STORY[ch] ? newPanels(key, ch) : orig(ch); }
-const PORTRAIT_BG = { pedro: bgTruck, fiona: bgFriterie, zeus: g => bgBalcony(g, false), dobby: g => bgHome(g, false), chewie: bgKebab, dragon: g => bgLair(g, false) };
-const HEAD_CROP = { pedro: [135, 18, 210], fiona: [148, 44, 184], zeus: [148, 36, 184], dobby: [130, 96, 220], chewie: [132, 4, 216], dragon: [146, 34, 188] };
+const PORTRAIT_BG = { pedro: bgTruck, fiona: bgFriterie };
+const HEAD_CROP = { pedro: [135, 18, 210], fiona: [148, 44, 184] };
 let headScratch = null;
-const HEAD_BG = { pedro: ['#f0a04a', '#7a2a12'], fiona: ['#a8d07a', '#25401c'], zeus: ['#9fe0c8', '#1c4a3c'], dobby: ['#a8c8f0', '#1c2f5a'], chewie: ['#f0c070', '#5a3210'], dragon: ['#e0a0ff', '#3a1458'] };
+const HEAD_BG = { pedro: ['#f0a04a', '#7a2a12'], fiona: ['#a8d07a', '#25401c'] };
 function renderHead(cv, ch, bgc, acc) {
   const sc = headScratch || (headScratch = document.createElement('canvas')); sc.width = 960; sc.height = 720; const s2 = sc.getContext('2d'); s2.setTransform(2, 0, 0, 2, 0, 0); s2.clearRect(0, 0, 480, 360);
-  const hs = ch === 'chewie' ? 1.6 : 1.75; shadedFigure(s2, c => { hero(ch, c, 240, 600, hs, { mood: ch === 'fiona' ? 'deadpan' : ch === 'dragon' ? 'determined' : 'happy' }); if (acc && acc !== 'aucun') drawAccessory(c, ch, acc, 240, 600, hs); }, { lx: 0.35, ly: 0.2 });
+  const hs = 1.75; shadedFigure(s2, c => { hero(ch, c, 240, 600, hs, { mood: ch === 'fiona' ? 'deadpan' : 'happy' }); if (acc && acc !== 'aucun') drawAccessory(c, ch, acc, 240, 600, hs); }, { lx: 0.35, ly: 0.2 });
   const g = cv.getContext('2d'), W2 = cv.width, H2 = cv.height, [cx, cy, sz] = HEAD_CROP[ch] || HEAD_CROP.pedro, [c1, c2] = HEAD_BG[ch] || HEAD_BG.pedro;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W2, H2);
   if (bgc) { g.fillStyle = bgc; g.fillRect(0, 0, W2, H2); } else {
@@ -302,4 +208,4 @@ function renderHead(cv, ch, bgc, acc) {
   }
   g.drawImage(sc, cx * 2, cy * 2, sz * 2, sz * 2, 0, 0, W2, H2);
 }
-function renderPortrait(cv, ch) { const g = cv.getContext('2d'); g.setTransform(cv.width / 480, 0, 0, cv.width / 480, 0, 0); g.clearRect(0, 0, 480, 360); (PORTRAIT_BG[ch] || bgTruck)(g); shadedFigure(g, c => hero(ch, c, 240, 600, ch === 'chewie' ? 1.6 : 1.75, { mood: ch === 'fiona' ? 'deadpan' : ch === 'dragon' ? 'determined' : 'happy', hand: PROP[ch] }), { lx: 0.3, ly: 0.25 }); halftone(g); }
+function renderPortrait(cv, ch) { const g = cv.getContext('2d'); g.setTransform(cv.width / 480, 0, 0, cv.width / 480, 0, 0); g.clearRect(0, 0, 480, 360); (PORTRAIT_BG[ch] || bgTruck)(g); shadedFigure(g, c => hero(ch, c, 240, 600, 1.75, { mood: ch === 'fiona' ? 'deadpan' : 'happy', hand: PROP[ch] }), { lx: 0.3, ly: 0.25 }); halftone(g); }

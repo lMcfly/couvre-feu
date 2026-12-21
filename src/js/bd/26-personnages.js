@@ -134,79 +134,7 @@ function npc(g, x, y, s, o = {}) {
   }
   g.restore();
 }
-function zeusC(g, x, y, s, o = {}) {
-  const mood = o.mood || 'happy', skin = o.zombie ? '#86a86e' : '#e0b08a';
-  g.save(); g.translate(x, y); g.scale(o.flip ? -s : s, s);
-  S(g, skin, () => { RR(g, -30, -96, 24, 88, 8); RR(g, 6, -96, 24, 88, 8); });
-  S(g, '#7a5a34', () => { RR(g, -34, -14, 30, 12, 4); RR(g, 4, -14, 30, 12, 4); });
-  const toga = () => { g.moveTo(-66, -90); g.lineTo(66, -90); g.lineTo(46, -204); g.lineTo(-46, -204); g.closePath(); };
-  S(g, '#f2efe6', toga); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.moveTo(-40, -200); g.lineTo(30, -96); g.moveTo(-20, -200); g.lineTo(46, -110); g.stroke();
-  S(g, '#3d6a3a', () => { g.moveTo(-34, -170); g.lineTo(34, -170); g.lineTo(40, -92); g.lineTo(-40, -92); g.closePath(); }); S(g, '#2e522c', () => RR(g, -14, -150, 28, 22, 3), 3);
-  hands(g, o.hand, skin, '#f2efe6');
-  S(g, skin, () => E(g, 0, -240, 38, 42));
-  S(g, '#f6f4ee', () => { g.moveTo(-40, -238); g.quadraticCurveTo(-46, -282, 0, -290); g.quadraticCurveTo(46, -282, 40, -238); g.quadraticCurveTo(26, -262, 0, -260); g.quadraticCurveTo(-26, -262, -40, -238); g.closePath(); });
-  face(g, mood, -244, skin);
-  S(g, '#f6f4ee', () => { g.moveTo(-34, -222); g.quadraticCurveTo(-46, -170, 0, -160); g.quadraticCurveTo(46, -170, 34, -222); g.quadraticCurveTo(14, -210, 0, -214); g.quadraticCurveTo(-14, -210, -34, -222); g.closePath(); });
-  g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,.2)'; g.beginPath(); for (const dx of [-20, -8, 4, 16]) { g.moveTo(dx, -204); g.quadraticCurveTo(dx + 4, -188, dx, -172); } g.stroke();
-  mouth(g, mood === 'happy' || mood === 'determined' ? 'happy' : mood, -214);
-  g.lineWidth = 6; g.strokeStyle = '#4a9a4a'; g.beginPath(); g.arc(0, -262, 40, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
-  S(g, '#5aa04a', () => { for (let i = 0; i < 7; i++) { const a = Math.PI * (1.12 + i * 0.12); E(g, Math.cos(a) * 40, -262 + Math.sin(a) * 40, 7, 4, a + 1.2); } }, 2);
-  g.restore();
-}
-function dobbyC(g, x, y, s, o = {}) {
-  const mood = o.mood || 'happy', skin = o.zombie ? '#86a86e' : '#cdb8a0';
-  g.save(); g.translate(x, y); g.scale(o.flip ? -s * 0.86 : s * 0.86, s * 0.86);
-  S(g, skin, () => { RR(g, -26, -96, 20, 90, 8); RR(g, 6, -96, 20, 90, 8); });
-  S(g, '#c0392b', () => RR(g, -30, -40, 28, 38, 6)); S(g, '#2a5aa8', () => RR(g, 4, -40, 28, 38, 6));
-  g.fillStyle = '#f4f1e6'; g.fillRect(-28, -30, 24, 5); g.fillRect(-28, -18, 24, 5); g.fillStyle = '#f2c14e'; g.fillRect(6, -30, 24, 5); g.fillRect(6, -18, 24, 5);
-  const tunic = () => { g.moveTo(-54, -90); g.lineTo(54, -90); g.lineTo(40, -200); g.lineTo(-40, -200); g.closePath(); };
-  S(g, '#d9c9a0', tunic); g.save(); g.beginPath(); tunic(); g.clip(); g.fillStyle = 'rgba(160,60,40,.6)'; g.fillRect(-60, -130, 120, 6); g.fillRect(-60, -118, 120, 4); g.restore(); S(g, null, tunic);
-  hands(g, o.hand, skin, '#d9c9a0');
-  S(g, skin, () => { g.moveTo(-30, -250); g.lineTo(-110, -296); g.lineTo(-38, -226); g.closePath(); g.moveTo(30, -250); g.lineTo(110, -296); g.lineTo(38, -226); g.closePath(); });
-  S(g, skin, () => E(g, 0, -240, 46, 46));
-  if (mood === 'happy' || mood === 'zombie' || mood === 'sleep') face(g, mood, -246, skin);
-  else { S(g, '#fff', () => { E(g, -18, -246, 15, 17); E(g, 18, -246, 15, 17); }, 3); S(g, o.zombie ? '#c0201a' : '#2e7a50', () => { E(g, -16, -244, 8, 9); E(g, 20, -244, 8, 9); }, 0); S(g, INK, () => { E(g, -15, -244, 3.5, 4); E(g, 21, -244, 3.5, 4); }, 0); if (mood === 'angry' || mood === 'determined') { g.lineWidth = 6; g.strokeStyle = INK; g.beginPath(); g.moveTo(-34, -270); g.lineTo(-6, -262); g.moveTo(34, -270); g.lineTo(6, -262); g.stroke(); } }
-  S(g, skin, () => { g.moveTo(-4, -238); g.lineTo(0, -218); g.lineTo(8, -226); }, 3);
-  mouth(g, mood, -210);
-  g.restore();
-}
-function chewieC(g, x, y, s, o = {}) {
-  const mood = o.mood || 'happy', fur = o.zombie ? '#5e7a4e' : '#7a4a2a', skin = o.zombie ? '#86a86e' : '#a06a40';
-  g.save(); g.translate(x, y); g.scale(o.flip ? -s * 1.08 : s * 1.08, s * 1.08);
-  S(g, fur, () => { RR(g, -38, -98, 32, 96, 10); RR(g, 6, -98, 32, 96, 10); });
-  const body = () => { g.moveTo(-74, -92); g.lineTo(74, -92); g.quadraticCurveTo(70, -214, 0, -214); g.quadraticCurveTo(-70, -214, -74, -92); g.closePath(); };
-  S(g, fur, body); g.lineWidth = 2.5; g.strokeStyle = 'rgba(30,15,5,.45)'; g.beginPath(); for (let i = -60; i <= 60; i += 14) { g.moveTo(i, -190); g.lineTo(i + 6, -170); g.moveTo(i + 4, -140); g.lineTo(i + 10, -118); } g.stroke();
-  S(g, '#3a2a1a', () => { g.moveTo(-50, -200); g.lineTo(44, -110); g.lineTo(54, -122); g.lineTo(-40, -210); g.closePath(); }, 2);
-  hands(g, o.hand, skin, fur);
-  S(g, '#2a2a30', () => { g.arc(0, -214, 36, 0, Math.PI); }, 5); S(g, '#2a2a30', () => { RR(g, -42, -226, 14, 22, 5); RR(g, 28, -226, 14, 22, 5); }, 3);
-  S(g, fur, () => E(g, 0, -248, 46, 46));
-  S(g, skin, () => E(g, 0, -238, 30, 28), 3);
-  face(g, mood, -246, skin); mouth(g, mood, -220);
-  S(g, '#2a1a10', () => E(g, 0, -228, 7, 5), 2);
-  S(g, '#e8d9a0', () => E(g, 0, -286, 64, 14)); S(g, '#e8d9a0', () => { g.moveTo(-40, -288); g.quadraticCurveTo(-36, -326, 0, -326); g.quadraticCurveTo(36, -326, 40, -288); g.closePath(); });
-  g.restore();
-}
-function dragonC(g, x, y, s, o = {}) {
-  const mood = o.mood || 'determined', skin = o.zombie ? '#86a86e' : '#e6d8dc';
-  g.save(); g.translate(x, y); g.scale(o.flip ? -s : s, s);
-  S(g, '#4a1e5e', () => { g.moveTo(-60, -204); g.lineTo(-96, -10); g.lineTo(96, -10); g.lineTo(60, -204); g.closePath(); });
-  S(g, '#1e1a26', () => { RR(g, -30, -96, 24, 92, 8); RR(g, 6, -96, 24, 92, 8); });
-  S(g, '#120f18', () => { E(g, -20, -4, 22, 9); E(g, 20, -4, 22, 9); });
-  S(g, '#1e1a26', () => { g.moveTo(-54, -92); g.lineTo(54, -92); g.lineTo(42, -204); g.lineTo(-42, -204); g.closePath(); });
-  S(g, '#6a2a8a', () => { g.moveTo(-6, -200); g.lineTo(6, -200); g.lineTo(10, -96); g.lineTo(-10, -96); g.closePath(); }, 2);
-  S(g, '#2a1a36', () => { g.moveTo(-58, -206); g.lineTo(-74, -264); g.lineTo(-30, -214); g.closePath(); g.moveTo(58, -206); g.lineTo(74, -264); g.lineTo(30, -214); g.closePath(); });
-  hands(g, o.hand, skin, '#1e1a26');
-  S(g, '#2a1a36', () => { E(g, 0, -244, 48, 50); g.rect(-48, -244, 96, 70); });
-  S(g, skin, () => E(g, 0, -238, 34, 40));
-  S(g, '#2a1a36', () => { g.moveTo(-36, -250); g.quadraticCurveTo(-20, -290, 30, -284); g.quadraticCurveTo(10, -262, -36, -250); g.closePath(); });
-  S(g, '#111', () => { g.moveTo(-22, -270); g.quadraticCurveTo(-46, -300, -40, -330); g.quadraticCurveTo(-26, -300, -10, -276); g.closePath(); g.moveTo(22, -270); g.quadraticCurveTo(46, -300, 40, -330); g.quadraticCurveTo(26, -300, 10, -276); g.closePath(); });
-  if (mood === 'zombie' || mood === 'sleep' || mood === 'happy' || mood === 'shock') face(g, mood, -244, skin);
-  else { S(g, '#f0c040', () => { E(g, -14, -244, 9, 6); E(g, 14, -244, 9, 6); }, 3); S(g, INK, () => { E(g, -13, -244, 2, 5); E(g, 15, -244, 2, 5); }, 0); g.lineWidth = 5; g.strokeStyle = INK; g.beginPath(); g.moveTo(-28, -258); g.lineTo(-6, -252); g.moveTo(28, -258); g.lineTo(6, -252); g.stroke(); }
-  if (mood === 'determined' || mood === 'happy') { g.lineWidth = 4; g.strokeStyle = INK; g.beginPath(); g.moveTo(-14, -216); g.quadraticCurveTo(4, -206, 16, -220); g.stroke(); S(g, '#fff', () => { g.moveTo(6, -213); g.lineTo(9, -205); g.lineTo(12, -214); }, 1.5); }
-  else mouth(g, mood, -216);
-  g.restore();
-}
-const HERO_FN = { pedro: (...a) => pedro(...a), fiona: (...a) => fiona(...a), zeus: (...a) => zeusC(...a), dobby: (...a) => dobbyC(...a), chewie: (...a) => chewieC(...a), dragon: (...a) => dragonC(...a) };
+const HERO_FN = { pedro: (...a) => pedro(...a), fiona: (...a) => fiona(...a) };
 const hero = (ch, g, x, y, s, o) => (HERO_FN[ch] || HERO_FN.pedro)(g, x, y, s, o);
 // rendu « en volume » pour les menus : la figure est dessinée à part, éclairée en haut à gauche,
 // assombrie en bas à droite, puis posée avec un liseré lumineux de contre-jour
@@ -224,6 +152,6 @@ function shadedFigure(g, draw, o = {}) {
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = o.glow || 'rgba(255,150,70,.7)'; g.shadowBlur = k * 5; g.globalAlpha = 0.6;
   g.drawImage(b, k * 1.2, -k * 1.6); g.drawImage(b, -k * 1.4, -k * 0.8); g.shadowBlur = 0; g.globalAlpha = 1; g.drawImage(a, 0, 0); g.restore();
 }
-const PROP = { pedro: 'burrito', fiona: 'frites', zeus: 'plant', dobby: 'sock', chewie: 'kebab', dragon: 'coffee' };
+const PROP = { pedro: 'burrito', fiona: 'frites' };
 function vending(g, x, y) { S(g, '#9a2a2a', () => RR(g, x, y, 112, 196, 6)); S(g, '#9fc6d8', () => RR(g, x + 12, y + 14, 88, 112, 4), 3); S(g, '#e8c88a', () => E(g, x + 56, y + 80, 26, 10, 0.2), 3); S(g, '#c9ccd2', () => E(g, x + 78, y + 84, 7, 9, 0.2), 2); S(g, '#222', () => RR(g, x + 20, y + 144, 72, 20, 3), 3); }
 function jerrycan(g, x, y) { S(g, '#b0281e', () => RR(g, x, y, 70, 92, 8)); g.lineWidth = 6; g.strokeStyle = INK; g.beginPath(); g.moveTo(x + 14, y); g.lineTo(x + 14, y - 16); g.lineTo(x + 44, y - 16); g.lineTo(x + 44, y); g.stroke(); S(g, '#222', () => RR(g, x + 52, y - 12, 14, 14, 3), 3); g.lineWidth = 3; g.beginPath(); g.moveTo(x + 10, y + 20); g.lineTo(x + 60, y + 80); g.moveTo(x + 60, y + 20); g.lineTo(x + 10, y + 80); g.stroke(); }

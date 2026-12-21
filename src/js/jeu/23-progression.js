@@ -37,13 +37,13 @@ const currentAcc = (ch = game.charKey) => { const a = (Settings.accBy && Setting
 function cstat(ch) { const all = Settings.cstats || (Settings.cstats = {}); return all[ch] || (all[ch] = { games: 0, wins: 0, kills: 0, best: 0, xp: 0, time: 0 }); }
 const lampHalf = () => 0.62 * (hasReward('large') ? 1.25 : 1);
 const lampRange = () => hasReward('longue') ? 1.25 : 1;
-const HEAD_TOP = { pedro: -322, chewie: -306 };
+const HEAD_TOP = { pedro: -322 };
 // accessoire sur le personnage de BD (mêmes repères que hero : pieds en 0,0)
 function drawAccessory(g, ch, acc, x, y, s) {
   if (!acc || acc === 'aucun') return;
   g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round'; g.lineCap = 'round';
   const K = (fill, path, lw = 4) => { g.beginPath(); path(); if (fill) { g.fillStyle = fill; g.fill(); } if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); } };
-  const top = HEAD_TOP[ch] || -284, eye = ch === 'dobby' ? -222 : ch === 'chewie' ? -240 : -246;
+  const top = HEAD_TOP[ch] || -284, eye = -246;
   if (acc === 'citrouille') { g.translate(0, eye + 22); g.scale(5.4, 5.4); g.lineWidth = 1.4; g.strokeStyle = INK; g.beginPath(); g.ellipse(0, -2, 14.6, 10.8, 0, 0, TAU); g.stroke(); drawPumpkin(g, 0, 0, 1, performance.now() / 1000, true); g.restore(); return; }
   if (acc === 'lunettes') { K('#111', () => { RR(g, -34, eye - 10, 30, 20, 7); RR(g, 4, eye - 10, 30, 20, 7); }); K(null, () => { g.moveTo(-4, eye - 3); g.lineTo(4, eye - 3); }); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-28, eye - 6, 8, 3); g.fillRect(10, eye - 6, 8, 3); }
   if (acc === 'foulard') { K('#c0392b', () => { g.moveTo(-36, -206); g.quadraticCurveTo(0, -192, 36, -206); g.lineTo(32, -190); g.quadraticCurveTo(0, -176, -32, -190); g.closePath(); }); K('#c0392b', () => { g.moveTo(14, -192); g.lineTo(30, -160); g.lineTo(6, -168); g.closePath(); }); g.fillStyle = '#f4ead2'; for (const [px, py] of [[-20, -198], [0, -192], [20, -198]]) { g.beginPath(); g.arc(px, py, 2.5, 0, TAU); g.fill(); } }

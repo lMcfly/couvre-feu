@@ -1,7 +1,7 @@
-Persos joueurs (perso-pedro.glb, perso-fiona.glb, perso-zeus.glb, perso-dobby.glb, perso-chewie.glb, perso-dragon.glb)
+Persos joueurs (perso-pedro.glb, perso-fiona.glb)
 Corps, peaux, cheveux, sourcils, yeux et habits : pack « MakeHuman system assets » (CC0 1.0), via MPFB 2.0.18 pour Blender.
 Sources : extensions.blender.org/add-ons/mpfb/ et static.makehumancommunity.org (makehuman_system_assets_cc0.zip).
 Les modèles produits par MakeHuman/MPFB sont sous CC0 1.0 (domaine public) : https://creativecommons.org/publicdomain/zero/1.0/
 Le code de MPFB (GPL-3.0) n'est pas inclus dans le jeu : il sert seulement à fabriquer les modèles, hors du dépôt.
-Accessoires (sombrero, poncho, barbes, oreilles, cornes) : modélisés par script (pipeline/build-persos.py), CC0.
+Accessoires (sombrero, poncho, moustache, ciré, pistolet) : modélisés par script (pipeline/build-persos.py), CC0.
 Animations : celles de perso.glb (Universal Animation Library de Quaternius, CC0), transférées sur le squelette « game_engine » de MPFB.

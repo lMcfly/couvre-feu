@@ -7,7 +7,7 @@ class Game {
     this.cam = { x: 760, y: 600 }; this.trauma = 0; this.shakeX = 0; this.shakeY = 0;
     this.toasts = []; this.pops = []; this.denyMsg = null; this.speech = null; this.achCards = []; this.bannerObj = null; this.notices = []; this.winFx = null; this.hurtFlash = 0; this.weaponFlash = 0; this.multPulse = 0; this.hint = null;
     this.charKey = Settings.char; this.comic = new Comic(this);
-    this.run = { fetish: 0, saved: 0, riot: 0, special: 0, sv: [0, 0, 0] }; this.mode = 'story'; this.stats = newStats(); this.shibaFound = new Set();
+    this.run = { saved: 0, riot: 0, sv: [0, 0, 0] }; this.mode = 'story'; this.stats = newStats(); this.shibaFound = new Set();
     this.torchFlicker = 0; this.score = 0; this.mult = 1; this.lives = 2; this.kills = 0; this.maxMult = 1; this.runTime = 0;
     this.setupDemo();
   }
@@ -153,7 +153,7 @@ class Game {
     if (inp.wheelHeld && !p.dead) {
       if (!W8.open) { W8.open = true; W8.sel = p.cur; this.audio.tone({ f: 220, f2: 110, dur: 0.35, type: 'sine', g: 0.2 }); this.audio.flame(false); }
       if (inp.wheelDir != null) W8.sel = ((Math.round((inp.wheelDir + Math.PI / 2) / (TAU / 6)) % 6) + 6) % 6;
-      inp.fire = inp.firePressed = inp.melee = inp.grenade = inp.mine = inp.decoy = inp.special = inp.reload = false; inp.cycle = 0; inp.slot = -1;
+      inp.fire = inp.firePressed = inp.melee = inp.grenade = inp.mine = inp.decoy = inp.reload = false; inp.cycle = 0; inp.slot = -1;
       inp.aimX = p.x + Math.cos(p.aim) * 200; inp.aimY = p.y + Math.sin(p.aim) * 200;
     } else if (W8.open) this.closeWheel(true);
     W8.k = clamp(W8.k + (W8.open ? 1 : -1) * realDt * 6, 0, 1);

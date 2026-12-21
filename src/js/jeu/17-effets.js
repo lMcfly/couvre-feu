@@ -114,7 +114,7 @@ mixin(Game, {
     for (let i = 0; i < 12; i++) this.spawnP({ x: pk.x + rand(-18, 18), y: pk.y + rand(-6, 6), vx: rand(-90, 90), vy: rand(-40, 40), life: rand(0.6, 1.1), type: 'smoke', size: 8, grow: 14 });
   },
   openCrate(pk, p) {
-    const cash = Math.round(250 * this.diff.money); (this.p2 ? this.player : p).money += cash; p.grenades = Math.min(9, p.grenades + 2); p.hp = Math.min(p.maxHp, p.hp + Math.round(30 * p.healMul));
+    const cash = Math.round(250 * this.diff.money); (this.p2 ? this.player : p).money += cash; p.grenades = Math.min(9, p.grenades + 2); p.hp = Math.min(p.maxHp, p.hp + Math.round(30));
     for (const w of p.weapons) if (own(w) && !w.def.infinite) w.reserve += Math.ceil(w.def.ammoPack * 0.5);
     new Pickup(this, 'scrap', pk.x, pk.y, 0).collect(p);
     this.notice('Caisse ouverte', `$${fmt(cash)} · 2 grenades · munitions · soins · une arme de fortune`, '#ff6a4a'); this.audio.objective();

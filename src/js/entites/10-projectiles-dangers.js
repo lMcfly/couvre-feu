@@ -164,7 +164,7 @@ class FireArea {
     const k = Math.min(1, this.life / 1.5);
     if (Math.random() < dt * this.r * 0.7 * k) { const a = rand(0, TAU), d = Math.sqrt(Math.random()) * this.r; g.spawnP({ x: this.x + Math.cos(a) * d, y: this.y + Math.sin(a) * d, z: 2, vz: rand(40, 90), vx: rand(-10, 10), vy: rand(-10, 10), life: rand(0.4, 0.8), type: 'fire', size: rand(5, 10), emissive: true, drag: 1 }); }
     for (const z of g.hash.query(this.x, this.y, this.r + 30, g._q)) if (!z.dead && dist2(z.x, z.y, this.x, this.y) < this.r * this.r) z.burn = Math.max(z.burn, 1.2);
-    const p = g.player; if (!p.dead && p.char !== 'dragon' && dist2(p.x, p.y, this.x, this.y) < (this.r * 0.85) ** 2) p.hurtDot(14 * g.diff.dmg * dt);
+    const p = g.player; if (!p.dead && dist2(p.x, p.y, this.x, this.y) < (this.r * 0.85) ** 2) p.hurtDot(14 * g.diff.dmg * dt);
   }
 }
 class Pickup {
@@ -190,7 +190,7 @@ class Pickup {
         else { p.grenades++; g.toast('+1 grenade', '#d8d2c4'); }
         g.audio.pickup(); break;
       }
-      case 'med': { const h = Math.round(25 * p.healMul); p.hp = Math.min(p.maxHp, p.hp + h); g.toast(`+${h} santé`, '#7fd18b'); g.audio.pickup(); break; }
+      case 'med': { const h = Math.round(25); p.hp = Math.min(p.maxHp, p.hp + h); g.toast(`+${h} santé`, '#7fd18b'); g.audio.pickup(); break; }
       case 'grenade': p.grenades++; g.toast('+1 grenade', '#d8d2c4'); g.audio.pickup(); break;
       case 'weapon': {
         const w = p.weapons[this.val];
@@ -218,10 +218,6 @@ class Pickup {
         if (n === SHIBAS_TOTAL) g.unlock('shibas'); if (g.isCampaign()) g.adoptBuddy(this.x, this.y); break;
       }
       case 'battery': p.battery = Math.min(100, p.battery + 35); g.toast(`+35 % de pile · lampe à ${Math.round(p.battery)} %`, '#efe3a2'); g.audio.pickup(); break;
-      case 'fetish': {
-        const h = Math.round(35 * p.healMul); p.hp = Math.min(p.maxHp, p.hp + h); p.stamina = 100; g.run.fetish++; if (g.run.fetish >= 6) g.unlock('glutton');
-        g.toast(`${CHARS[p.char].fetish} : +${h} santé, endurance pleine`, '#7fd18b'); g.quip('fetish'); g.audio.pickup(); break;
-      }
     }
     this.dead = true;
   }

@@ -1,5 +1,12 @@
 // ---------- Nouveautés : journal des mises à jour (le plus récent en haut)
 const WN = [
+  { v: 92, d: '21 déc.', t: 'Deux survivants, un duo libre', s: 'Le jeu se resserre sur Pedro et Fiona, avec un choix libre à deux.', it: [
+    ['new', 'Pedro et Fiona', 'Le jeu ne garde que deux survivants : Pedro le gourmand et Fiona la Nordiste. Les autres personnages quittent la nuit.'],
+    ['new', 'Duo libre', 'À deux, en local comme en ligne, chacun choisit Pedro ou Fiona : vous pouvez même prendre le même.'],
+    ['new', 'Pouvoirs retirés', 'Fini la capacité spéciale, les bonus de personnage et les objets fétiches : tout le monde joue à armes égales.'],
+    ['new', 'Pedro et Fiona en 3D', 'Poncho souple, moustache retravaillée, ciré jaune long avec capuche, et un vrai pistolet en main (3D bêta).'],
+    ['fix', 'Zombies 3D', 'Plus lisibles dans le noir, et ils titubent sur place au lieu de rester figés.']
+  ] },
   { v: 91, d: '21 déc.', t: 'Les six survivants en 3D (bêta)', s: 'Chaque personnage a son propre modèle détaillé sur PC.', it: [
     ['new', 'Persos réalistes', 'Pedro et son sombrero, Fiona en ciré jaune, Zeus et sa barbe blanche, Dobby et ses grandes oreilles, Chewie en blouson de motard, Dragon et ses cornes.'],
     ['new', 'Animations', 'Visée, tir, marche, course et roulade sur chaque personnage ; une légère lueur les garde lisibles dans le noir.']
@@ -58,16 +65,14 @@ const WN = [
     ['new', 'Radio Survivants', 'Entre deux missions, la radio grésille et donne les nouvelles. Humour noir garanti.'],
     ['new', 'Graffitis', 'Des messages de survivants sur le bitume. Certains montrent la cachette d\'un shiba ou une planque pleine de dollars.'],
     ['new', 'Zombies d\'élite', 'Un zombie sur cinquante est doré ou enflammé : trois fois plus solide, mais il lâche une bourse, un objet et des points en plus.'],
-    ['fix', 'Petites corrections', 'Le bonus quand tu vides toute la rue s\'appelle maintenant « Rue nettoyée » pour ne plus se confondre avec la fin de mission.']],
-    q: ['dragon', 'Dragon', 'Une médaille d\'or. Évidemment. Je ne m\'attendais à rien d\'autre.'] },
+    ['fix', 'Petites corrections', 'Le bonus quand tu vides toute la rue s\'appelle maintenant « Rue nettoyée » pour ne plus se confondre avec la fin de mission.']] },
   { v: 77, d: '30 oct.', t: 'Pièges, défis et duo solide', s: 'Le décor se retourne contre tout le monde, et ton ami peut perdre le réseau sans tout casser.', it: [
     ['new', 'Pièges du décor', 'Clôtures électriques et bouches d\'incendie dans les secteurs 1 à 3 : appuie sur E devant le boîtier. Le courant grille les zombies… et toi si tu traînes dessus. Le jet d\'eau repousse tout le monde et éteint les flammes.'],
     ['new', 'Défi de la semaine', 'Deux contraintes à la fois, les mêmes pour tous du lundi au dimanche, avec leur propre record et leur classement en ligne (Scores › Semaine).'],
     ['new', 'Secteur nettoyé', 'Fin de mission au ralenti, avec un grand « SECTEUR NETTOYÉ » et ton bilan.'],
     ['up', 'Dernières pensées', 'À ta mort, ton perso a une dernière phrase bien à lui.'],
     ['new', 'Duo en ligne : lien d\'invitation', 'Un bouton envoie le lien à ton ami : il l\'ouvre et arrive direct dans ta salle.'],
-    ['fix', 'Duo en ligne : coupure réseau', 'Si la connexion saute, la partie se fige et attend ton ami 20 secondes au lieu de s\'arrêter.']],
-    q: ['chewie', 'Chewie', 'La clôture m\'a grillé les poils. Je kiffe moyen.'] },
+    ['fix', 'Duo en ligne : coupure réseau', 'Si la connexion saute, la partie se fige et attend ton ami 20 secondes au lieu de s\'arrêter.']] },
   { v: 75, d: '30 oct.', t: 'Tu es mort', s: 'Mourir fait enfin mal.', it: [
     ['new', 'Écran de mort', 'Le monde passe au ralenti, les couleurs se vident, le rouge envahit les bords, ton cœur bat de plus en plus lentement, et un grand titre rongé s\'écrase au centre : « Tu es mort », « Dévoré », « Plat du jour », « Bienvenue dans la horde »… vingt variantes, jamais deux fois de suite la même.']],
     q: ['fiona', 'Fiona', 'J\'ai vu l\'écran rouge. Franchement, ça m\'a changé de mon teint habituel.'] },
@@ -80,21 +85,18 @@ const WN = [
   { v: 72, d: '30 oct.', t: 'Le bestiaire broie du noir', s: 'Fiches sombres, icônes de fin du monde et plus de carré au survol des menus.', it: [
     ['up', 'Bestiaire sombre', 'Les fiches deviennent des dossiers tachés de sang. En fin de partie, plus de « Tu as découvert ! » : c\'est une mauvaise nouvelle, une nouvelle menace.'],
     ['new', 'Icônes zombie', 'Télé cassée pour l\'affichage, tombe pour la sauvegarde, main qui sort de terre pour le bestiaire, machette, crâne, bâtons de survivant pour les scores…'],
-    ['fix', 'Survol des menus', 'Le carré sombre qui apparaissait derrière Solo, Duo et les autres choix au survol a disparu.']],
-    q: ['chewie', 'Chewie', 'Une main qui sort de la terre comme icône… grave stylé, mais ça fait flipper.'] },
+    ['fix', 'Survol des menus', 'Le carré sombre qui apparaissait derrière Solo, Duo et les autres choix au survol a disparu.']] },
   { v: 71, d: '30 oct.', t: 'Une seule écriture', s: 'Tout le jeu parle maintenant d\'une même voix, façon affiche de film d\'horreur.', it: [
     ['up', 'Titres', 'Tous les titres en lettres épaisses rouge sang, bords rongés, contour noir.'],
     ['up', 'Boutons et étiquettes', 'Onglets, boutons, chiffres et petites étiquettes dans la même police, en clair. Les phrases restent à la machine à écrire. Seule la BD garde son lettrage.'],
-    ['fix', 'Plus de police au hasard', 'Certains textes de boutons s\'affichaient dans la police par défaut du navigateur : c\'est fini.']],
-    q: ['dragon', 'Dragon', 'Enfin une typographie à la hauteur de ma noirceur.'] },
+    ['fix', 'Plus de police au hasard', 'Certains textes de boutons s\'affichaient dans la police par défaut du navigateur : c\'est fini.']] },
   { v: 70, d: '30 oct.', t: 'Cinquième mission : l\'hôpital', s: 'La nuit ne s\'arrête plus à la Mairie : l\'hélicoptère se pose sur le toit de Saint-Lazare.', it: [
     ['new', 'Mission 5 · Hôpital Saint-Lazare', 'Après la Mairie, une BD inédite puis l\'hôpital : couloirs, chambres, morgue et le Chirurgien. Inès, l\'infirmière de garde, attend qu\'on la sorte de là.'],
     ['new', 'Le Hurleur', 'Un patient zombie qui garde ses distances puis hurle : la horde s\'excite et ta lampe grésille. Tire-lui dessus quand il ouvre la bouche pour le faire taire.'],
     ['up', '15 shibas', 'Trois shibas par mission, cachés jusque dans les chambres de l\'hôpital. Il en faut 15 pour le Paradis des Shibas.'],
     ['new', 'Écran Campagne', 'La ville brûle en grand derrière toi : projecteurs, hélico, horde, pluie et éclairs, avec tes cinq missions et tes shibas d\'un coup d\'œil.'],
     ['up', 'Titres en relief', 'Les grands titres dégoulinent et prennent de l\'épaisseur. À l\'arrivée d\'un boss, son nom tombe du ciel lettre par lettre.'],
-    ['new', 'Code de transfert', 'Paramètres › Sauvegarde : un code pour passer du PC au téléphone avec ton niveau, tes tenues, tes succès, tes shibas, tes scores et ta partie en cours. On garde le meilleur des deux appareils.']],
-    q: ['zeus', 'Zeus', 'Un hôpital sans une seule plante verte. C\'est ça, le vrai cauchemar.'] },
+    ['new', 'Code de transfert', 'Paramètres › Sauvegarde : un code pour passer du PC au téléphone avec ton niveau, tes tenues, tes succès, tes shibas, tes scores et ta partie en cours. On garde le meilleur des deux appareils.']] },
   { v: 69, d: '29 oct.', t: 'Le centre de l\'écran respire', s: 'Les petits événements passent en haut, dans une bande fine, et tout le texte s\'affiche en entier.', it: [
     ['new', 'Bandes fines en haut', 'Arme trouvée, shiba ou survivant sauvé, sauvegarde : une bande discrète sous le bouton pause. La grande bannière reste pour les boss, les vagues et les nouveaux secteurs.'],
     ['fix', 'Plus de texte coupé', 'Messages, succès et descriptions du marché noir s\'affichent en entier, sans points de suspension.'],
@@ -109,31 +111,26 @@ const WN = [
   { v: 67, d: '29 oct.', t: 'Grand ménage sous le capot', s: 'Rien ne change à l\'écran… sauf que tout va plus vite.', it: [
     ['up', 'Démarrage 4× plus rapide', 'Les portraits ne sont plus dessinés tant que tu n\'ouvres pas leur écran : le jeu est prêt en un clin d\'œil, même sur un vieux téléphone.'],
     ['up', 'Code rangé', 'Le jeu est maintenant découpé en fichiers par thème, avec des vérifications automatiques avant chaque mise en ligne.'],
-    ['fix', 'Moins de bugs à venir', 'Un garde-fou bloque les erreurs qui avaient cassé le duo et les grenades avant qu\'elles n\'arrivent chez toi.']],
-    q: ['zeus', 'Zeus', 'Un jardin bien rangé pousse mieux. Le code, c\'est pareil.'] },
+    ['fix', 'Moins de bugs à venir', 'Un garde-fou bloque les erreurs qui avaient cassé le duo et les grenades avant qu\'elles n\'arrivent chez toi.']] },
   { v: 65, d: '29 oct.', t: 'L\'arsenal passe à l\'écran', s: 'Chaque arme se montre en action, l\'accueil prend vie, et les grenades tombent enfin où tu vises.', it: [
     ['new', 'Arsenal « en jeu »', 'Chaque arme a sa fiche avec une vidéo filmée par le moteur du jeu : tir chargé, rafale, flammes, rayon, roquette…'],
     ['new', 'Accueil vivant', 'Ton perso respire sous le projecteur, des poussières dansent dans la lumière, et il lâche une réplique de temps en temps.'],
     ['up', 'Sélecteur sous le perso', 'Nom, rôle et flèches réunis sous la scène, comme un vrai écran de sélection.'],
     ['fix', 'Grenades', 'Elles ne rebondissent plus loin derrière la cible : elles tombent là où tu vises.'],
-    ['fix', 'Classement', 'Un seul score par joueur : seul ton meilleur reste.']],
-    q: ['chewie', 'Chewie', 'Le lance-roquettes en vidéo. J\'en pleure de joie. Ou c\'est la fumée.'] },
+    ['fix', 'Classement', 'Un seul score par joueur : seul ton meilleur reste.']] },
   { v: 64, d: '29 oct.', t: 'Les nouveautés à portée de main', s: 'Elles quittent le menu et s\'installent sur l\'écran d\'accueil.', it: [
     ['up', 'Carte Nouveautés', 'Sur PC, sous le journal télé : le titre de la dernière mise à jour et ses ajouts, d\'un coup d\'œil.'],
     ['up', 'Bouton en bas à gauche', 'Sur téléphone, un bouton compact au pied de l\'écran d\'accueil, avec sa pastille rouge.'],
-    ['up', 'Réglages plus aérés', 'Les six icônes remplissent l\'écran, avec des pictos et des titres plus grands.']],
-    q: ['dobby', 'Dobby', 'Avant je cherchais les nouveautés. Maintenant ce sont elles qui me trouvent.'] },
+    ['up', 'Réglages plus aérés', 'Les six icônes remplissent l\'écran, avec des pictos et des titres plus grands.']] },
   { v: 63, d: '29 oct.', t: 'Réglages rangés, boutique au carré', s: 'Tout est trié par thème, et le marché noir tient enfin sur un téléphone.', it: [
     ['up', 'Réglages par icônes', 'Son, Affichage, Commandes, Accessibilité, En ligne, Sauvegarde : touche une icône, tu n\'as que ses réglages.'],
     ['up', 'Interrupteurs et curseurs', 'Chaque réglage sur sa ligne, avec sa valeur affichée. Plus de fouillis.'],
     ['fix', 'Marché noir sur téléphone', 'Onglets Armes et Équipement, et « Reprendre la route » toujours visible en bas.'],
-    ['up', 'Modes sur téléphone', 'Le Duo sur le même écran disparaît du téléphone : place au Duo en ligne.']],
-    q: ['zeus', 'Zeus', 'Six icônes. Même moi, je trouve le bouton du volume.'] },
+    ['up', 'Modes sur téléphone', 'Le Duo sur le même écran disparaît du téléphone : place au Duo en ligne.']] },
   { v: 62, d: '28 oct.', t: 'Le journal des mises à jour', s: 'Tu ne rateras plus rien : chaque ajout est raconté ici.', it: [
     ['new', 'Onglet Nouveautés', 'Tu es dessus. Les versions s\'empilent du plus récent au plus ancien, avec ce qui a changé.'],
     ['new', 'Pastille rouge', 'Elle s\'allume sur l\'onglet quand une mise à jour arrive, et s\'éteint une fois lue.'],
-    ['new', 'Résumé au lancement', 'Après une mise à jour, une petite fenêtre te montre l\'essentiel. Une seule fois, promis.']],
-    q: ['chewie', 'Chewie', 'Un journal ? Moi qui croyais que les zombies savaient pas lire.'] },
+    ['new', 'Résumé au lancement', 'Après une mise à jour, une petite fenêtre te montre l\'essentiel. Une seule fois, promis.']] },
   { v: 61, d: '28 oct.', t: 'Zéro lag, zéro excuse', s: 'Le duo en ligne répond au quart de tour, et les iPhone récents ont enfin un écran bien calé.', it: [
     ['up', 'Tirs instantanés en duo', 'L\'invité voit ses balles partir dès qu\'il appuie, sans attendre l\'hôte.'],
     ['new', 'Indicateur de connexion', 'En haut de l\'écran : connexion directe ou relais, et la latence en millisecondes.'],
@@ -153,22 +150,19 @@ const WN = [
   { v: 52, d: '27 oct.', t: 'Pour tous les yeux', s: 'Des réglages pour jouer confortablement, quoi qu\'il arrive.', it: [
     ['new', 'Mode daltonien', 'Couleurs revues pour bien distinguer dangers, soins et objectifs.'],
     ['new', 'Effets réduits', 'Moins de tremblements d\'écran et de flashs.'],
-    ['up', 'Polices intégrées', 'Le jeu s\'affiche plus vite, et pareil même hors ligne.']],
-    q: ['zeus', 'Zeus', 'Je vois tout. Même les zombies que je préférais ne pas voir.'] },
+    ['up', 'Polices intégrées', 'Le jeu s\'affiche plus vite, et pareil même hors ligne.']] },
   { v: 50, d: '26 oct.', t: 'Les boss sortent le grand jeu', s: 'Six boss redessinés, chacun avec sa technique et son entrée fracassante.', it: [
     ['new', 'Une technique par boss', 'Chaque boss a sa propre attaque spéciale, à apprendre pour survivre.'],
     ['new', 'Rage et point faible', 'À mi-vie, il s\'énerve. S\'il rate une attaque, vise son point faible.'],
     ['new', 'Des entrées mémorables', 'Le Contrôleur te tape sur l\'épaule, la Speakerine sort de la télé, le Gardien pousse une voiture…'],
     ['new', 'Cinématiques', 'Zoom, bandes noires et action figée à chaque arrivée de boss.'],
-    ['up', 'Bestiaire en fin d\'acte', 'Les créatures découvertes s\'affichent à la fin de l\'acte, plus en plein combat.']],
-    q: ['dobby', 'Dobby', 'Le Shibanophile dans un costume de shiba géant. J\'ai pas les mots.'] },
+    ['up', 'Bestiaire en fin d\'acte', 'Les créatures découvertes s\'affichent à la fin de l\'acte, plus en plein combat.']] },
   { v: 45, d: '26 oct.', t: 'Visée laser', s: 'Viser au doigt n\'a jamais été aussi précis.', it: [
     ['new', 'Ligne de visée laser', 'Elle remplace le viseur, sur mobile comme sur PC.'],
     ['up', 'Visée qui tient', 'Ta visée ne bouge plus quand tu te déplaces.'],
     ['new', 'Recharger d\'un geste', 'Touche le compteur de munitions pour recharger.'],
     ['up', 'Sticks transparents', 'Ils suivent ton pouce, et la caméra regarde devant toi.'],
-    ['new', 'Installer le jeu', 'Un petit tuto pour l\'avoir sur l\'écran d\'accueil, comme une vraie appli.']],
-    q: ['dragon', 'Dragon', 'Un laser. Sur un pistolet. En pleine apocalypse. Logique.'] },
+    ['new', 'Installer le jeu', 'Un petit tuto pour l\'avoir sur l\'écran d\'accueil, comme une vraie appli.']] },
   { v: 42, d: '25 oct.', t: 'Halloween débarque', s: 'Citrouilles, déguisements et un hôpital qui ne soigne personne.', it: [
     ['new', 'Événement Halloween', 'Citrouilles à trouver, zombies déguisés et une tête de citrouille à gagner.'],
     ['new', 'Bestiaire en BD', 'Toutes les créatures croisées, dessinées et décrites.'],

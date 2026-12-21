@@ -230,7 +230,7 @@ mixin(Game, {
       if (o.kind === 'machine' && rectDist(p.x, p.y, o) < 34) {
         if (o.broken || o.charges <= 0) { this.toast('Distributeur vide', '#8b867b'); return true; }
         if (p.hp >= p.maxHp) { this.toast('Santé déjà au maximum', '#8b867b'); return true; }
-        const h = Math.round(40 * p.healMul); o.charges--; p.hp = Math.min(p.maxHp, p.hp + h); this.audio.pickup(); this.toast(`+${h} santé · ${o.charges} trousse${o.charges > 1 ? 's' : ''} restante${o.charges > 1 ? 's' : ''}`, '#7fd18b'); return true;
+        const h = Math.round(40); o.charges--; p.hp = Math.min(p.maxHp, p.hp + h); this.audio.pickup(); this.toast(`+${h} santé · ${o.charges} trousse${o.charges > 1 ? 's' : ''} restante${o.charges > 1 ? 's' : ''}`, '#7fd18b'); return true;
       }
     }
     return false;
